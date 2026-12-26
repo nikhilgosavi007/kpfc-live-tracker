@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { isRehearsal } from './api'
 
-const projectId = 'zzbim0bgco'
+const projectId = 'zzbvn9i9e1'
 type Clarity = { (...args: unknown[]): void; q?: unknown[][] }
 type Choice = 'yes' | 'no' | undefined
 const w = window as Window & { clarity?: Clarity }
