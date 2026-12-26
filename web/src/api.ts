@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { createContext, useContext } from 'react'
+import { useLocation } from 'react-router'
 import type { Match, Player, Snapshot, Team } from './types'
 
 /** /rehearsal/... shows the hidden rehearsal tournament (needs an organiser login). */
@@ -66,6 +67,9 @@ export function useData() {
   const player = (id?: number): Player | undefined => s.teams.flatMap((t) => t.players).find((p) => p.id === id)
   return { s, team, player }
 }
+
+/** Link prefix: pages shared with the organiser area keep the organiser inside it. */
+export const useBase = () => (/^\/admin(\/|$)/.test(useLocation().pathname) ? '/admin' : '')
 
 export function useRefresh() {
   const qc = useQueryClient()

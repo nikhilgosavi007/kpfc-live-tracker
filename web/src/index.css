@@ -74,6 +74,7 @@ button:disabled { cursor: default; }
   }
   .key-row { --face: var(--row); --edge: var(--row-edge); }
   .key-go, .key[aria-pressed='true']:not(.key-own) { --face: var(--pitch); --edge: var(--go-edge); color: var(--on-pitch); }
+  .key-alert { --face: var(--amber); --edge: color-mix(in srgb, var(--amber) 60%, #000); color: var(--night); }
   .key-stop { --face: #c4202a; --edge: #7f0f17; color: #fff; }
 }
 

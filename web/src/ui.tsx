@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { useData } from './api'
+import { useBase, useData } from './api'
 import type { Match, MatchEvent, Slot, Team } from './types'
 import { cardReasons, clockText, fmtTime, goalTypes, slotName, stageName, useServerNow } from './util'
 
@@ -186,7 +186,8 @@ export function Timeline({ m, onEdit }: { m: Match; onEdit?: (e: MatchEvent) => 
   )
 }
 
-export function MatchRow({ m, to = `/match/${m.number}` }: { m: Match; to?: string }) {
+export function MatchRow({ m }: { m: Match }) {
+  const base = useBase()
   const { s, team } = useData()
   const started = m.status !== 'scheduled'
   const line = (slot: Slot, score: number) => (
@@ -197,7 +198,7 @@ export function MatchRow({ m, to = `/match/${m.number}` }: { m: Match; to?: stri
     </div>
   )
   return (
-    <Link to={to} className={`${tapRow} flex items-center gap-3 py-3`}>
+    <Link to={`${base}/match/${m.number}`} className={`${tapRow} flex items-center gap-3 py-3`}>
       <div className="w-16 shrink-0 text-sm text-dim">
         <div className="font-semibold text-chalk">{m.status === 'live' ? <LiveBadge /> : started ? 'Full time' : fmtTime(m.scheduledStart, s.tournament.timezone)}</div>
         Match {m.number}

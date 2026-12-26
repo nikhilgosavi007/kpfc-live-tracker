@@ -6,6 +6,7 @@ import { Tour, type TourStep } from '../tour/Tour'
 import { smallBtn } from '../ui'
 import { elapsedMs } from '../util'
 import { MatchConsole } from './Console'
+import { OrganiserBar } from './Nav'
 import { KitContext, type Act } from './kit'
 
 /** A pretend match between the first two teams. It exists only in this component. */
@@ -89,6 +90,7 @@ function makeSteps(home: string, away: string): DemoStep[] {
     { target: 'end', press: 'end', art: 'whistle', title: 'Final whistle', body: 'Tap End match when the referee blows, not when the clock says so.' },
     { target: 'yes', press: 'yes', panel: true, art: 'whistle', title: 'It asks once more', body: 'You can\'t restart the clock after this, so there is a second tap.' },
     { target: 'confirm', press: 'confirm', art: 'check', title: 'Check and confirm', body: 'Look over the score, then confirm. The table updates and the next match opens.' },
+    { target: 'bar', art: 'table', title: 'Table and stats', body: 'Look at the table, knockout and stats whenever you like. The clock keeps running, and Match brings you back.' },
     { art: 'crest', title: 'You\'re ready', body: 'Semi-finals and the final add half-time and, if level, a penalty shootout. The app leads you through both. Keep your sound on.', next: 'Go to matches' },
   ]
 }
@@ -131,9 +133,9 @@ export function Demo() {
   }
 
   return (
-    <div className="mx-auto max-w-lg px-4 pt-4 pb-24">
+    <div className="mx-auto max-w-lg px-4 pt-4 pb-32">
       <SnapshotContext value={s}>
-        <KitContext value={kit}><MatchConsole key={round} m={s.matches[0]} onConfirmed={() => {}} /></KitContext>
+        <KitContext value={kit}><MatchConsole key={round} m={s.matches[0]} onConfirmed={() => {}} /><OrganiserBar /></KitContext>
       </SnapshotContext>
       <Tour steps={steps} index={index} onIndex={enter} onBack={back} onClose={() => go('/admin')} />
     </div>

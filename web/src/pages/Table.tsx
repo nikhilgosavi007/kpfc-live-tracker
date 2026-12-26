@@ -1,7 +1,7 @@
 import { motion } from 'motion/react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { useData } from '../api'
+import { useBase, useData } from '../api'
 import { LiveBadge, Shirt } from '../ui'
 import { signed } from '../util'
 
@@ -11,6 +11,7 @@ const formWord = { W: 'won', D: 'drew', L: 'lost' }
 export function Table() {
   const { s, team } = useData()
   const go = useNavigate()
+  const base = useBase()
   const [round, setRound] = useState(0) // 0 = now
   const rows = round ? s.rounds[round - 1] : s.standings
   const live = !round && rows.some((r) => r.live)
@@ -41,11 +42,11 @@ export function Table() {
           {rows.map((r) => {
             const t = team(r.teamId)!
             return (
-              <motion.tr key={r.teamId} layout="position" onClick={() => go(`/team/${t.code}`)}
+              <motion.tr key={r.teamId} layout="position" onClick={() => go(`${base}/team/${t.code}`)}
                 className={`cursor-pointer active:bg-stand ${r.position === 4 ? 'border-t-2 border-dashed border-pitch' : 'border-t border-rail'}`}>
                 <td className="font-display text-xl font-bold">{r.position}</td>
                 <th scope="row" className="max-w-24 py-2.5 text-left">
-                  <span className="flex items-center gap-2"><Shirt team={t} size={22} /><span className="leading-tight font-semibold"><Link to={`/team/${t.code}`} onClick={(e) => e.stopPropagation()} className="underline decoration-pitch decoration-2 underline-offset-4">{t.name}</Link>{!round && r.live && <span className="block"><LiveBadge /></span>}</span></span>
+                  <span className="flex items-center gap-2"><Shirt team={t} size={22} /><span className="leading-tight font-semibold"><Link to={`${base}/team/${t.code}`} onClick={(e) => e.stopPropagation()} className="underline decoration-pitch decoration-2 underline-offset-4">{t.name}</Link>{!round && r.live && <span className="block"><LiveBadge /></span>}</span></span>
                 </th>
                 <td className={td}>{r.played}</td><td className={td}>{r.won}</td><td className={td}>{r.drawn}</td><td className={td}>{r.lost}</td>
                 <td className={`${td} text-dim`}>{r.gf}</td><td className={`${td} text-dim`}>{r.ga}</td><td className={td}>{signed(r.gd)}</td>

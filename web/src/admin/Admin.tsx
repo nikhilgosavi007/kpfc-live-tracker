@@ -7,6 +7,11 @@ import type { Player, Team } from '../types'
 import { Chevron, MatchRow, matchTitle, rows, Section, Shirt, smallBtn, tapRow } from '../ui'
 import { Console } from './Console'
 import { Demo, DemoButton } from './Demo'
+import { LiveStrip, OrganiserBar } from './Nav'
+import { primeAudio } from './timekeeper'
+import { Knockout } from '../pages/Knockout'
+import { Stats, TeamPage } from '../pages/More'
+import { Table } from '../pages/Table'
 import { btn, field, KitProvider, primary, Sheet, useKit } from './kit'
 
 export default function Admin({ shell }: { shell: ReactElement }) {
@@ -27,6 +32,10 @@ export default function Admin({ shell }: { shell: ReactElement }) {
             <Route index element={<Home />} />
             <Route path="match/:number" element={<Console />} />
             <Route path="teams" element={<EditTeams />} />
+            <Route path="table" element={<Table />} />
+            <Route path="knockout" element={<Knockout />} />
+            <Route path="stats" element={<Stats />} />
+            <Route path="team/:code" element={<TeamPage />} />
             <Route path="*" element={<Home />} />
           </Route>
         </Route>
@@ -36,15 +45,16 @@ export default function Admin({ shell }: { shell: ReactElement }) {
 }
 
 function Frame() {
-  const home = useMatch('/admin')
+  const onMatch = useMatch('/admin/match/:number')
   return (
-    <>
+    <div onPointerDown={primeAudio}>
       <header className="mx-auto flex max-w-lg items-center justify-between px-4 py-3">
-        {home ? <span className="font-display text-xl font-bold">Organiser</span> : <Link to="/admin" className={smallBtn}><Chevron back />All matches</Link>}
+        <span className="font-display text-xl font-bold">Organiser</span>
         <Link to="/" className={smallBtn}>Public site<Chevron /></Link>
       </header>
-      <main className="mx-auto max-w-lg px-4 pb-24"><Outlet /></main>
-    </>
+      <main className="mx-auto max-w-lg px-4 pb-32">{!onMatch && <LiveStrip />}<Outlet /></main>
+      <OrganiserBar />
+    </div>
   )
 }
 
@@ -90,7 +100,7 @@ function Home() {
       <DemoButton />
       <Section title="All matches">
         <div className={rows}>
-          {s.matches.map((m) => <MatchRow key={m.id} m={m} to={`/admin/match/${m.number}`} />)}
+          {s.matches.map((m) => <MatchRow key={m.id} m={m} />)}
         </div>
       </Section>
       <Section title="Tools">

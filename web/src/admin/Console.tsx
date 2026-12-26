@@ -1,50 +1,13 @@
 import { AnimatePresence } from 'motion/react'
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { upcoming, useData } from '../api'
 import type { Match, MatchEvent, Team } from '../types'
 import { Card, LiveBadge, matchTitle, Pitch, Shirt, Suspended, Timeline } from '../ui'
-import { clockText, elapsedMs, fmtTime, useServerNow } from '../util'
+import { clockText, fmtTime, useServerNow } from '../util'
 import { EditSheet, EntrySheet } from './Entry'
+import { primeAudio, useTimeUp } from './timekeeper'
 import { btn, Confirm, field, primary, Sheet, useKit } from './kit'
-
-let audio: AudioContext | undefined
-/** iPhones only allow sound after a tap, so every tap on the console primes it. */
-const primeAudio = () => {
-  audio ??= new AudioContext()
-  if (audio.state === 'suspended') void audio.resume()
-}
-function alarm() {
-  navigator.vibrate?.([500, 200, 500, 200, 500])
-  if (!audio) return
-  for (const i of [0, 1, 2]) {
-    const o = audio.createOscillator(), g = audio.createGain(), at = audio.currentTime + i * 0.45
-    o.frequency.value = 1050
-    g.gain.setValueAtTime(0.5, at)
-    g.gain.exponentialRampToValueAtTime(0.001, at + 0.35)
-    o.connect(g).connect(audio.destination)
-    o.start(at)
-    o.stop(at + 0.36)
-  }
-}
-
-function useWakeLock(on: boolean) {
-  useEffect(() => {
-    if (!on || !('wakeLock' in navigator)) return
-    let lock: WakeLockSentinel | undefined, gone = false
-    const get = async () => {
-      if (document.visibilityState !== 'visible') return
-      try {
-        const l = await navigator.wakeLock.request('screen')
-        if (gone) void l.release()
-        else lock = l
-      } catch { /* low battery mode refuses */ }
-    }
-    void get()
-    document.addEventListener('visibilitychange', get)
-    return () => { gone = true; document.removeEventListener('visibilitychange', get); void lock?.release() }
-  }, [on])
-}
 
 type Open =
   | { is: 'entry'; kind: 'goal' | 'card'; team: Team; at: number }
@@ -74,15 +37,8 @@ export function MatchConsole({ m, onConfirmed }: { m: Match; onConfirmed?: () =>
   const home = team(m.home.teamId), away = team(m.away.teamId)
   const next = upcoming(s).find((x) => x.id !== m.id)
   const other = s.matches.find((x) => x.status === 'live' && x.id !== m.id)
-  useWakeLock(live)
 
-  // Sound the alarm once when a period or the break runs out.
-  const over = c.phase === 'break' ? now >= Date.parse(c.breakEndsAt!) : c.phase === 'running' && elapsedMs(c, now) >= c.periodMs
-  const wasOver = useRef(over)
-  useEffect(() => {
-    if (over && !wasOver.current) alarm()
-    wasOver.current = over
-  }, [over])
+  const over = useTimeUp(m, now)
 
   const clock = (action: string, at = Date.now()) => act('POST', `/admin/matches/${m.id}/clock`, { action, agoMs: Date.now() - at })
   const endLabel = c.period < c.periods ? 'End first half' : 'End match'
