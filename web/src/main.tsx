@@ -8,6 +8,7 @@ import { MotionConfig } from 'motion/react'
 import { lazy, StrictMode, Suspense, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Link, NavLink, Outlet, Route, Routes, useLocation } from 'react-router'
+import { startAnalytics } from './analytics'
 import { isRehearsal, SnapshotContext, useSnapshotQuery } from './api'
 import { PracticeBar } from './Practice'
 import { ErrorBoundary } from './ErrorBoundary'
@@ -61,6 +62,7 @@ const tabs = [['/', 'Live'], ['/matches', 'Matches'], ['/table', 'Table'], ['/kn
 
 function Public() {
   const { pathname } = useLocation()
+  useEffect(startAnalytics, [])
   return (
     <>
       <header className="mx-auto flex max-w-2xl items-center gap-2 px-4 pt-4 pb-3">

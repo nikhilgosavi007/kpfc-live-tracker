@@ -28,7 +28,8 @@ export function More() {
           <span className={`flex h-8 w-14 shrink-0 rounded-full p-1 ${light ? 'justify-end bg-pitch' : 'bg-rail'}`}><span className="size-6 rounded-full bg-white" /></span>
         </button>
       </div>
-      <Link to="/admin" className={`${smallBtn} mt-10`}>Organiser login<Chevron /></Link>
+      <Link to="/admin" reloadDocument className={`${smallBtn} mt-10`}>Organiser login<Chevron /></Link>
+      <p className="mt-6 text-sm text-dim">This site uses Microsoft Clarity, with cookies, to see how many people visit and how they use the pages. <a className="underline underline-offset-4" href="https://privacy.microsoft.com/privacystatement" target="_blank" rel="noreferrer">Microsoft privacy statement</a></p>
     </>
   )
 }

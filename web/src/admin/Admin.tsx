@@ -54,7 +54,7 @@ function Frame() {
     <div onPointerDown={primeAudio}>
       <header className="mx-auto flex max-w-lg items-center justify-between px-4 py-3">
         <span className="font-display text-xl font-bold">Organiser</span>
-        <Link to="/" className={smallBtn}>Public site<Chevron /></Link>
+        <Link to="/" reloadDocument className={smallBtn}>Public site<Chevron /></Link>
       </header>
       <main className="mx-auto max-w-lg px-4 pb-32">{!onMatch && <LiveStrip />}<ErrorBoundary key={pathname}><Outlet /></ErrorBoundary></main>
       <OrganiserBar />
@@ -82,7 +82,7 @@ function Login({ onDone }: { onDone: () => void }) {
         {error && <p role="alert" className="font-semibold text-card-red">{error}</p>}
         <button disabled={busy} className={primary}>Log in</button>
       </form>
-      <Link to="/" className={`${smallBtn} mt-6`}><Chevron back />Back to live scores</Link>
+      <Link to="/" reloadDocument className={`${smallBtn} mt-6`}><Chevron back />Back to live scores</Link>
     </main>
   )
 }
