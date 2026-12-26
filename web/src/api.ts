@@ -30,16 +30,30 @@ export async function call<T = unknown>(method: string, path: string, body?: unk
 
 const cacheKey = 'snapshot:' + slug
 
+/** Guards against a missing list, also in copies saved by an older version. */
+function tidy(s: Snapshot): Snapshot {
+  for (const m of s.matches) {
+    m.clock.extraMs ??= []
+    m.events ??= []
+    m.sentOff ??= []
+    m.suspended ??= []
+  }
+  return s
+}
+
 async function fetchSnapshot(): Promise<Snapshot> {
   const sent = Date.now()
-  const s = await call<Snapshot>('GET', '/t/' + slug)
+  const s = tidy(await call<Snapshot>('GET', '/t/' + slug))
   s.offset = Date.parse(s.serverNow) - (sent + Date.now()) / 2
   try { localStorage.setItem(cacheKey, JSON.stringify({ at: Date.now(), s })) } catch { /* private mode */ }
   return s
 }
 
 function cached(): { at: number; s: Snapshot } | undefined {
-  try { return JSON.parse(localStorage.getItem(cacheKey) ?? 'null') ?? undefined } catch { return undefined }
+  try {
+    const c = JSON.parse(localStorage.getItem(cacheKey) ?? 'null')
+    return c ? { at: c.at, s: tidy(c.s) } : undefined
+  } catch { return undefined }
 }
 const saved = isRehearsal ? undefined : cached()
 

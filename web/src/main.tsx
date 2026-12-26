@@ -9,6 +9,7 @@ import { lazy, StrictMode, Suspense, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Link, NavLink, Outlet, Route, Routes, useLocation } from 'react-router'
 import { isRehearsal, SnapshotContext, useSnapshotQuery } from './api'
+import { ErrorBoundary } from './ErrorBoundary'
 import { Knockout } from './pages/Knockout'
 import { Live } from './pages/Live'
 import { MatchPage, Matches } from './pages/Matches'
@@ -58,12 +59,13 @@ function Stale({ at }: { at: number }) {
 const tabs = [['/', 'Live'], ['/matches', 'Matches'], ['/table', 'Table'], ['/knockout', 'Knockout'], ['/teams', 'Teams'], ['/more', 'More']] as const
 
 function Public() {
+  const { pathname } = useLocation()
   return (
     <>
       <header className="mx-auto flex max-w-2xl items-center gap-2 px-4 pt-4 pb-3">
         <Link to="/" className="flex items-center gap-2.5 font-display text-2xl font-bold"><img src="/crest.webp" alt="" className="h-12 w-auto" />KPFC live</Link>
       </header>
-      <main className="mx-auto max-w-2xl px-4 pb-32"><Outlet /></main>
+      <main className="mx-auto max-w-2xl px-4 pb-32"><ErrorBoundary key={pathname}><Outlet /></ErrorBoundary></main>
       <VisitorTour />
       <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-rail bg-stand pb-[env(safe-area-inset-bottom)]" aria-label="Main">
         <div className="mx-auto flex max-w-2xl">
@@ -83,7 +85,7 @@ createRoot(document.getElementById('root')!).render(
     <QueryClientProvider client={client}>
       <MotionConfig reducedMotion="user">
         <BrowserRouter basename={isRehearsal ? '/rehearsal' : '/'}>
-          <Suspense fallback={null}>
+          <ErrorBoundary><Suspense fallback={null}>
             <Routes>
               <Route element={<Shell />}>
                 <Route element={<Public />}>
@@ -102,7 +104,7 @@ createRoot(document.getElementById('root')!).render(
               </Route>
               <Route path="admin/*" element={<Admin shell={<Shell />} />} />
             </Routes>
-          </Suspense>
+          </Suspense></ErrorBoundary>
         </BrowserRouter>
       </MotionConfig>
     </QueryClientProvider>

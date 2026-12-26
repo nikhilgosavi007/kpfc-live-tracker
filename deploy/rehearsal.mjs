@@ -18,7 +18,16 @@ async function call(method, path, body, want = 200) {
   if (path === '/admin/login') cookie = r.headers.get('set-cookie')?.split(';')[0] ?? ''
   return text ? JSON.parse(text) : null
 }
-const snap = () => call('GET', '/t/rehearsal')
+// The pages expect every list to be a list, so a null anywhere is a bug.
+function noNulls(v, path = 'snapshot') {
+  assert.notEqual(v, null, `${path} is null`)
+  if (typeof v === 'object') for (const [k, x] of Object.entries(v)) noNulls(x, `${path}.${k}`)
+}
+const snap = async () => {
+  const s = await call('GET', '/t/rehearsal')
+  noNulls(s)
+  return s
+}
 const clock = (m, action, want) => call('POST', `/admin/matches/${m.id}/clock`, { action }, want)
 const add = (m, e, want) => call('POST', `/admin/matches/${m.id}/events`, { id: randomUUID(), ...e }, want)
 
@@ -41,12 +50,15 @@ async function play(n, home, away, during) {
   const H = byId(m.home.teamId), A = byId(m.away.teamId)
   await clock(m, 'start')
   await clock(m, 'start', 409)
+  await snap()
   for (let i = 0; i < home; i++) await add(m, { kind: 'goal', teamId: H.id, playerId: H.players[i % 7].id, assistId: H.players[(i + 1) % 7].id })
   await clock(m, 'stop')
   await clock(m, 'start')
   if (m.clock.periods === 2) {
     await clock(m, 'end_period')
+    await snap()
     await clock(m, 'start')
+    await snap()
   }
   for (let i = 0; i < away; i++) await add(m, { kind: 'goal', teamId: A.id, playerId: A.players[i % 7].id, goalType: 'corner' })
   if (during) await during(m, H, A)

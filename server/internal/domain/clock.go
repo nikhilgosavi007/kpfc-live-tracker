@@ -59,7 +59,7 @@ func (c ClockState) ElapsedMs(now time.Time) int64 {
 // valid in the current phase.
 func (c ClockState) Apply(kind ClockAction, at time.Time, breakSeconds int) (ClockState, error) {
 	n := c
-	n.ExtraMs = append([]int64(nil), c.ExtraMs...)
+	n.ExtraMs = append([]int64{}, c.ExtraMs...) // never nil: it would become JSON null
 	switch kind {
 	case ClockStart:
 		switch c.Phase {

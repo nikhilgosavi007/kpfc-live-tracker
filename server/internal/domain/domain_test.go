@@ -233,6 +233,20 @@ func TestClock(t *testing.T) {
 	}
 }
 
+// The page reads extraMs as a list, so it must never turn into JSON null.
+func TestClockExtraIsNeverNull(t *testing.T) {
+	c := NewClock(Match{Periods: 2, PeriodSeconds: 420})
+	for i, k := range []ClockAction{ClockStart, ClockStop, ClockStart, ClockReset, ClockEndPeriod, ClockStart, ClockEndPeriod} {
+		var err error
+		if c, err = c.Apply(k, t0.Add(time.Duration(i)*time.Minute), 60); err != nil {
+			t.Fatal(err)
+		}
+		if c.ExtraMs == nil {
+			t.Fatalf("ExtraMs is nil after %s", k)
+		}
+	}
+}
+
 func TestMinuteLabel(t *testing.T) {
 	for _, c := range []struct {
 		period int

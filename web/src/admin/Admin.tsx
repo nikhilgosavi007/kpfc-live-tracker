@@ -1,10 +1,11 @@
 import { AnimatePresence } from 'motion/react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type ReactElement } from 'react'
-import { Link, Outlet, Route, Routes, useMatch } from 'react-router'
+import { Link, Outlet, Route, Routes, useLocation, useMatch } from 'react-router'
 import { ApiError, call, currentMatch, isRehearsal, slug, upcoming, useData } from '../api'
 import type { Player, Team } from '../types'
 import { Chevron, MatchRow, matchTitle, rows, Section, Shirt, smallBtn, tapRow } from '../ui'
+import { ErrorBoundary } from '../ErrorBoundary'
 import { Console } from './Console'
 import { Demo, DemoButton } from './Demo'
 import { LiveStrip, OrganiserBar } from './Nav'
@@ -45,6 +46,7 @@ export default function Admin({ shell }: { shell: ReactElement }) {
 }
 
 function Frame() {
+  const { pathname } = useLocation()
   const onMatch = useMatch('/admin/match/:number')
   return (
     <div onPointerDown={primeAudio}>
@@ -52,7 +54,7 @@ function Frame() {
         <span className="font-display text-xl font-bold">Organiser</span>
         <Link to="/" className={smallBtn}>Public site<Chevron /></Link>
       </header>
-      <main className="mx-auto max-w-lg px-4 pb-32">{!onMatch && <LiveStrip />}<Outlet /></main>
+      <main className="mx-auto max-w-lg px-4 pb-32">{!onMatch && <LiveStrip />}<ErrorBoundary key={pathname}><Outlet /></ErrorBoundary></main>
       <OrganiserBar />
     </div>
   )
