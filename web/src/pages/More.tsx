@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { useData } from '../api'
 import type { PlayerStat } from '../types'
-import { Card, Chevron, MatchRow, Section, Shirt, smallBtn, tapRow, TeamName } from '../ui'
+import { Card, Chevron, MatchRow, rows, Section, Shirt, smallBtn, tapRow, TeamName } from '../ui'
 
 export function More() {
   const [light, setLight] = useState(document.documentElement.dataset.theme === 'light')
@@ -13,14 +13,13 @@ export function More() {
     else delete document.documentElement.dataset.theme
     try { localStorage.theme = next ? 'light' : 'dark' } catch { /* private mode */ }
   }
-  const row = 'flex min-h-16 w-full items-center justify-between gap-4 py-3 text-left'
-  const link = `${tapRow} flex min-h-16 items-center justify-between gap-4 py-3`
+  const row = `${tapRow} flex min-h-16 w-full items-center justify-between gap-4 py-3 text-left`
   return (
     <>
       <h1 className="text-4xl font-bold">More</h1>
-      <div className="mt-3 divide-y divide-rail">
+      <div className={`mt-4 ${rows}`}>
         {[['/stats', 'Stats', 'Top scorers, assists, cards and awards'], ['/rules', 'Rules', 'How the tournament works']].map(([to, a, b]) => (
-          <Link key={to} to={to} className={link}><span><span className="block font-display text-2xl font-semibold">{a}</span><span className="text-dim">{b}</span></span><Chevron /></Link>
+          <Link key={to} to={to} className={row}><span><span className="block font-display text-2xl font-semibold">{a}</span><span className="text-dim">{b}</span></span><Chevron /></Link>
         ))}
         <button onClick={toggle} role="switch" aria-checked={light} className={row}>
           <span><span className="block font-display text-2xl font-semibold">Light mode</span><span className="text-dim">Easier to read in bright sun</span></span>
@@ -32,13 +31,13 @@ export function More() {
   )
 }
 
-function Ranking({ title, rows, value, empty }: { title: string; rows: PlayerStat[]; value: (p: PlayerStat) => ReactNode; empty: string }) {
+function Ranking({ title, rows: list, value, empty }: { title: string; rows: PlayerStat[]; value: (p: PlayerStat) => ReactNode; empty: string }) {
   const { team, player } = useData()
   return (
     <Section title={title}>
-      {rows.length === 0 ? <p className="text-dim">{empty}</p> : (
+      {list.length === 0 ? <p className="text-dim">{empty}</p> : (
         <ol className="divide-y divide-rail">
-          {rows.slice(0, 10).map((p) => (
+          {list.slice(0, 10).map((p) => (
             <li key={p.playerId} className="flex items-center gap-3 py-2.5">
               <Shirt team={team(p.teamId)} size={26} />
               <span className="flex-1 leading-tight"><span className="font-semibold">{player(p.playerId)?.name}</span><span className="block text-sm text-dim">{team(p.teamId)?.name}</span></span>
@@ -94,7 +93,7 @@ export function Teams() {
   return (
     <>
       <h1 className="text-4xl font-bold">Teams</h1>
-      <div className="mt-3 divide-y divide-rail">
+      <div className={`mt-4 ${rows}`}>
         {s.teams.map((t) => (
           <Link key={t.id} to={`/team/${t.code}`} className={`${tapRow} flex items-center gap-4 py-4`}>
             <Shirt team={t} size={48} /><span className="flex-1"><span className="block font-display text-2xl font-semibold"><TeamName team={t} /></span><span className="text-dim">{t.jersey} jersey, {t.players.length} players</span></span><Chevron />
@@ -128,7 +127,7 @@ export function TeamPage() {
           })}
         </tbody>
       </table>
-      <Section title="Matches"><div className="divide-y divide-rail">{s.matches.filter((m) => m.home.teamId === t.id || m.away.teamId === t.id).map((m) => <MatchRow key={m.id} m={m} />)}</div></Section>
+      <Section title="Matches"><div className={rows}>{s.matches.filter((m) => m.home.teamId === t.id || m.away.teamId === t.id).map((m) => <MatchRow key={m.id} m={m} />)}</div></Section>
     </>
   )
 }

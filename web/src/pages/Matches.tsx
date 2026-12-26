@@ -1,7 +1,7 @@
 import { Link, useParams } from 'react-router'
 import { useData } from '../api'
 import type { Match, Team } from '../types'
-import { Card, Chevron, LiveBadge, MatchRow, matchTitle, Pitch, Section, Shirt, Suspended, Timeline } from '../ui'
+import { Card, Chevron, LiveBadge, MatchRow, matchTitle, Pitch, rows, Section, Shirt, Suspended, Timeline } from '../ui'
 import { fmtTime, minutes } from '../util'
 
 export function Matches() {
@@ -13,7 +13,7 @@ export function Matches() {
       <h1 className="text-4xl font-bold">Matches</h1>
       {rounds.map((r) => (
         <Section key={r} title={`Round ${r}`}>
-          <div className="divide-y divide-rail">{league.filter((m) => m.round === r).map((m) => <MatchRow key={m.id} m={m} />)}</div>
+          <div className={rows}>{league.filter((m) => m.round === r).map((m) => <MatchRow key={m.id} m={m} />)}</div>
         </Section>
       ))}
       {s.matches.filter((m) => m.stage !== 'league').map((m) => <Section key={m.id} title={matchTitle(m)}><MatchRow m={m} /></Section>)}
@@ -24,7 +24,7 @@ export function Matches() {
 function Squad({ m, team }: { m: Match; team: Team }) {
   return (
     <div className="min-w-0">
-      <Link to={`/team/${team.code}`} className="mb-1 flex min-h-12 items-center gap-2 rounded-md border border-rail bg-stand px-2 leading-tight font-semibold active:bg-rail"><Shirt team={team} size={26} /><span className="min-w-0 flex-1">{team.name}</span><Chevron /></Link>
+      <Link to={`/team/${team.code}`} className="key mb-2.5 flex min-h-12 items-center gap-2 px-2.5 leading-tight font-semibold"><Shirt team={team} size={26} /><span className="min-w-0 flex-1">{team.name}</span><Chevron /></Link>
       <ul className="divide-y divide-rail">
         {team.players.map((p) => {
           const out = m.sentOff.includes(p.id) ? 'sent off' : m.suspended.includes(p.id) ? 'suspended' : ''
@@ -64,7 +64,7 @@ export function MatchPage() {
       <Section title="Match details">
         <dl className="divide-y divide-rail">{facts.map(([k, v]) => <div key={k} className="flex justify-between gap-4 py-2.5"><dt className="text-dim">{k}</dt><dd className="font-semibold">{v}</dd></div>)}</dl>
       </Section>
-      {others.length > 0 && <Section title="Other meetings"><div className="divide-y divide-rail">{others.map((x) => <MatchRow key={x.id} m={x} />)}</div></Section>}
+      {others.length > 0 && <Section title="Other meetings"><div className={rows}>{others.map((x) => <MatchRow key={x.id} m={x} />)}</div></Section>}
     </>
   )
 }

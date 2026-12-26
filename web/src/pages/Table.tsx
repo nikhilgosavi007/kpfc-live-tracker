@@ -24,7 +24,7 @@ export function Table() {
       <div className="mt-4 flex gap-1.5" role="group" aria-label="Show the table after">
         {[0, ...s.rounds.map((_, i) => i + 1)].map((r) => (
           <button key={r} onClick={() => setRound(r)} aria-pressed={round === r} disabled={r > 0 && !finished(r)}
-            className={`min-h-11 flex-1 rounded-md font-display text-lg font-semibold disabled:opacity-35 ${round === r ? 'bg-chalk text-night' : 'bg-stand'}`}>
+            className="key min-h-11 flex-1 font-display text-lg font-semibold disabled:opacity-35">
             {r === 0 ? 'Now' : `R${r}`}
           </button>
         ))}

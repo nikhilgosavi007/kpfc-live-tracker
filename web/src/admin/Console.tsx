@@ -1,5 +1,5 @@
 import { AnimatePresence } from 'motion/react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { upcoming, useData } from '../api'
 import type { Match, MatchEvent, Team } from '../types'
@@ -89,10 +89,10 @@ function MatchConsole({ m }: { m: Match }) {
   const entryButtons = home && away && (
     <div className="mt-4 grid grid-cols-2 gap-3">
       {[home, away].map((t) => (
-        <div key={t.id} className="space-y-3">
+        <div key={t.id} className="space-y-4">
           <button disabled={busy} onClick={() => setOpen({ is: 'entry', kind: 'goal', team: t, at: Date.now() })}
-            className="flex min-h-28 w-full flex-col items-center justify-center gap-1 rounded-lg border-2 border-white/40 font-display text-3xl font-bold transition-transform active:scale-[0.98]"
-            style={{ background: t.color, color: t.code === 'D' ? '#0b1636' : '#fff', borderColor: t.code === 'D' ? '#8a94b5' : undefined }}>
+            className="key flex min-h-28 w-full flex-col items-center justify-center gap-1 font-display text-3xl font-bold"
+            style={{ '--face': t.code === 'A' ? '#24262d' : t.color, '--edge': `color-mix(in srgb, ${t.code === 'A' ? '#000' : t.color} 62%, #000)`, color: t.code === 'D' ? '#0b1636' : '#fff' } as CSSProperties}>
             Goal<span className="text-lg font-semibold">{t.name}</span>
           </button>
           <button disabled={busy} onClick={() => setOpen({ is: 'entry', kind: 'card', team: t, at: Date.now() })} aria-label={`Card for ${t.name}`} className={`${btn} flex w-full items-center justify-center gap-2`}>

@@ -1,5 +1,5 @@
 import { usePresence } from 'motion/react'
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { ApiError, call, useRefresh } from '../api'
 
 type Act = <T = unknown>(method: string, path: string, body?: unknown) => Promise<T | undefined>
@@ -77,8 +77,8 @@ function FailureDialog({ failure, onClose }: { failure: Failure; onClose: () => 
       <h2 className="text-3xl font-bold">Not saved</h2>
       <p className="mt-1 text-lg">{failure.message}</p>
       <div className="mt-4 flex gap-3">
-        {failure.retry && <button className="min-h-12 flex-1 rounded-md bg-white font-semibold text-[#8d1119]" onClick={() => { onClose(); failure.retry!() }}>Try again</button>}
-        <button className="min-h-12 flex-1 rounded-md border border-white font-semibold" onClick={onClose}>Close</button>
+        {failure.retry && <button style={{ '--face': '#fff', '--edge': '#e2a5a9' } as CSSProperties} className="key min-h-12 flex-1 font-semibold text-[#8d1119]" onClick={() => { onClose(); failure.retry!() }}>Try again</button>}
+        <button style={{ '--face': '#9c1720', '--edge': '#640b12' } as CSSProperties} className="key min-h-12 flex-1 font-semibold" onClick={onClose}>Close</button>
       </div>
     </dialog>
   )
@@ -126,7 +126,7 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
     <dialog ref={ref} aria-label={title} data-closing={present ? undefined : ''} onCancel={(e) => { e.preventDefault(); onClose() }} onClick={(e) => e.target === ref.current && onClose()}
       className="sheet mt-auto mb-0 w-full max-w-none bg-transparent p-0 text-chalk sm:mx-auto sm:max-w-lg">
       <div ref={panel} className="sheet-panel max-h-[88dvh] overflow-y-auto overscroll-contain rounded-t-2xl bg-stand p-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-        <div className="mb-3 flex items-center justify-between gap-3"><h2 className="text-2xl">{title}</h2><button onClick={onClose} className="min-h-11 rounded-md px-3 font-semibold text-dim">Close</button></div>
+        <div className="mb-3 flex items-center justify-between gap-3"><h2 className="text-2xl">{title}</h2><button onClick={onClose} className="key min-h-11 px-3.5 font-semibold">Close</button></div>
         {children}
       </div>
     </dialog>
@@ -139,12 +139,12 @@ export function Confirm({ title, text, yes, danger, onYes, onClose }: { title: s
       <p className="mb-5 text-dim">{text}</p>
       <div className="flex gap-3">
         <button onClick={onClose} className={`${btn} flex-1`}>Cancel</button>
-        <button autoFocus onClick={() => { onClose(); onYes() }} className={`min-h-14 flex-1 rounded-lg font-display text-xl font-semibold ${danger ? 'bg-[#c4202a] text-white' : 'bg-pitch text-on-pitch'}`}>{yes}</button>
+        <button autoFocus onClick={() => { onClose(); onYes() }} className={`key min-h-14 flex-1 font-display text-xl font-semibold ${danger ? 'key-stop' : 'key-go'}`}>{yes}</button>
       </div>
     </Sheet>
   )
 }
 
-export const btn = 'min-h-14 rounded-lg border border-rail bg-stand px-4 font-display text-xl font-semibold transition-opacity disabled:opacity-50 disabled:delay-300'
-export const primary = 'min-h-16 w-full rounded-lg bg-pitch font-display text-2xl font-bold text-on-pitch transition-opacity disabled:opacity-50 disabled:delay-300'
+export const btn = 'key min-h-14 px-4 font-display text-xl font-semibold disabled:opacity-50 disabled:delay-300'
+export const primary = 'key key-go min-h-16 w-full font-display text-2xl font-bold disabled:opacity-50 disabled:delay-300'
 export const field = 'min-h-12 w-full rounded-md border border-rail bg-night px-3 text-lg text-chalk'

@@ -4,7 +4,7 @@ import { useState, type ReactElement } from 'react'
 import { Link, Outlet, Route, Routes, useMatch } from 'react-router'
 import { ApiError, call, currentMatch, isRehearsal, slug, upcoming, useData } from '../api'
 import type { Player, Team } from '../types'
-import { Chevron, MatchRow, matchTitle, Section, Shirt, smallBtn, tapRow } from '../ui'
+import { Chevron, MatchRow, matchTitle, rows, Section, Shirt, smallBtn, tapRow } from '../ui'
 import { Console } from './Console'
 import { btn, field, KitProvider, primary, Sheet, useKit } from './kit'
 
@@ -86,12 +86,12 @@ function Home() {
         </Link>
       )}
       <Section title="All matches">
-        <div className="divide-y divide-rail">
-          {s.matches.map((m) => <AdminRow key={m.id} number={m.number} />)}
+        <div className={rows}>
+          {s.matches.map((m) => <MatchRow key={m.id} m={m} to={`/admin/match/${m.number}`} />)}
         </div>
       </Section>
       <Section title="Tools">
-        <div className="space-y-3">
+        <div className="space-y-4">
           <Link to="/admin/teams" className={`${btn} grid w-full place-items-center`}>Edit teams and players</Link>
           <div className="grid grid-cols-2 gap-3">
             <a href={`/api/admin/t/${slug}/export.csv`} className={`${btn} grid place-items-center`}>Export CSV</a>
@@ -106,18 +106,6 @@ function Home() {
   )
 }
 
-/** The public row, linking to the console instead. */
-function AdminRow({ number }: { number: number }) {
-  const { s } = useData()
-  const m = s.matches.find((x) => x.number === number)!
-  return (
-    <div className="relative">
-      <div inert><MatchRow m={m} /></div>
-      <Link to={`/admin/match/${number}`} className="absolute -inset-x-2 inset-y-0 rounded-md active:bg-chalk/10" aria-label={`Open ${matchTitle(m)}`} />
-    </div>
-  )
-}
-
 function Tiebreak() {
   const { s, team } = useData()
   const { act, busy } = useKit()
@@ -127,7 +115,7 @@ function Tiebreak() {
     <div className="mb-5 rounded-lg border-2 border-amber bg-stand p-4">
       <h2 className="text-2xl">Teams are level in the table</h2>
       <p className="mb-3 text-dim">Hold a shootout, then tap the teams in the order they finished.</p>
-      <div className="space-y-2">
+      <div className="space-y-3.5">
         {tied.map((r) => {
           const at = order.indexOf(r.teamId)
           return (
@@ -150,14 +138,14 @@ function EditTeams() {
       <h1 className="text-3xl font-bold">Teams and players</h1>
       {s.teams.map((t) => (
         <Section key={t.id} title={t.name} aside={<button className={smallBtn} onClick={() => setEdit({ team: t })}>Edit team</button>}>
-          <div className="divide-y divide-rail">
+          <div className={rows}>
             {t.players.map((p) => (
-              <button key={p.id} onClick={() => setEdit({ team: t, player: p })} className={`${tapRow} flex min-h-12 w-[calc(100%+1rem)] items-center gap-2 text-left`}>
+              <button key={p.id} onClick={() => setEdit({ team: t, player: p })} className={`${tapRow} flex min-h-12 w-full items-center gap-2 text-left`}>
                 <span className="flex-1 font-semibold">{p.name}</span><span className="text-sm text-dim">{p.isCaptain ? 'captain' : p.added ? 'added on match day' : ''}</span><Chevron />
               </button>
             ))}
           </div>
-          <button onClick={() => setEdit({ team: t, add: true })} className={`${btn} mt-2 w-full`}>Add player</button>
+          <button onClick={() => setEdit({ team: t, add: true })} className={`${btn} mt-4 w-full`}>Add player</button>
         </Section>
       ))}
       <AnimatePresence>{edit && <EditName key="edit" {...edit} onClose={() => setEdit(undefined)} />}</AnimatePresence>

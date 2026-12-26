@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useData } from '../api'
 import type { CardReason, GoalType, Match, MatchEvent, Team } from '../types'
 import { Card } from '../ui'
@@ -33,10 +33,10 @@ function PlayerPicker({ m, team, onPick }: { m: Match; team: Team; onPick: (id: 
       </form>
     )
   }
-  const tile = 'min-h-16 rounded-lg border border-rail px-3 text-left text-lg leading-tight font-semibold transition-colors duration-100 active:bg-pitch active:text-on-pitch'
-  const fill = (id: number) => (picked === id ? 'bg-pitch text-on-pitch' : 'bg-night')
+  const tile = 'key min-h-16 px-3 text-left text-lg leading-tight font-semibold'
+  const fill = (id: number) => (picked === id ? 'key-go' : '')
   return (
-    <div className="grid grid-cols-2 gap-2.5">
+    <div className="grid grid-cols-2 gap-x-3 gap-y-3.5">
       {team.players.map((p) => {
         const note = m.sentOff.includes(p.id) ? 'sent off' : m.suspended.includes(p.id) ? 'suspended' : ''
         return (
@@ -46,8 +46,8 @@ function PlayerPicker({ m, team, onPick }: { m: Match; team: Team; onPick: (id: 
           </button>
         )
       })}
-      <button disabled={busy} onClick={() => void choose(0)} className={`${tile} ${fill(0)} border-dashed`}>Unknown player</button>
-      <button disabled={busy} onClick={() => setAdding(true)} className={`${tile} bg-night border-dashed`}>Add player</button>
+      <button disabled={busy} onClick={() => void choose(0)} className={`${tile} ${fill(0)} key-row`}>Unknown player</button>
+      <button disabled={busy} onClick={() => setAdding(true)} className={`${tile} key-row`}>Add player</button>
     </div>
   )
 }
@@ -56,9 +56,9 @@ function Chips<T extends string | number>({ label, options, value, onChange }: {
   return (
     <fieldset className="mt-4">
       <legend className="mb-1.5 text-dim">{label}</legend>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-x-2.5 gap-y-3">
         {options.map(([v, text]) => (
-          <button key={v} aria-pressed={value === v} onClick={() => onChange(value === v ? undefined : v)} className={`min-h-11 rounded-full border px-4 font-semibold ${value === v ? 'border-pitch bg-pitch text-on-pitch' : 'border-rail bg-night'}`}>{text}</button>
+          <button key={v} aria-pressed={value === v} onClick={() => onChange(value === v ? undefined : v)} className="key min-h-11 px-4 font-semibold">{text}</button>
         ))}
       </div>
     </fieldset>
@@ -136,7 +136,7 @@ export function EntrySheet({ m, team, kind, tappedAt, onClose }: { m: Match; tea
       {kind === 'card' && (
         <div className="mb-4 grid grid-cols-2 gap-3">
           {(['yellow', 'red'] as const).map((c) => (
-            <button key={c} aria-pressed={color === c} onClick={() => setColor(c)} className={`min-h-16 rounded-lg font-display text-2xl font-bold ${c === 'red' ? 'bg-[#c4202a] text-white' : 'bg-[#ffd23b] text-[#0b1636]'} ${color === c ? 'ring-4 ring-chalk' : color ? 'opacity-40' : ''}`}>{c === 'red' ? 'Red' : 'Yellow'}</button>
+            <button key={c} aria-pressed={color === c} onClick={() => setColor(c)} style={(c === 'red' ? { '--face': '#c4202a', '--edge': '#7f0f17', color: '#fff' } as CSSProperties : { '--face': '#ffd23b', '--edge': '#b98d00', color: '#0b1636' } as CSSProperties)} className={`key key-own min-h-16 font-display text-2xl font-bold ${color === c ? 'ring-4 ring-chalk' : color ? 'opacity-40' : ''}`}>{c === 'red' ? 'Red' : 'Yellow'}</button>
           ))}
         </div>
       )}
@@ -185,7 +185,7 @@ export function EditSheet({ m, event: e, onClose }: { m: Match; event: MatchEven
       </div>
       <button disabled={busy} onClick={() => void save()} className={`${primary} mt-6`}>Save changes</button>
       <button disabled={busy} onClick={async () => { if (!sure) setSure(true); else if (await act('DELETE', `/admin/events/${e.id}`)) onClose() }}
-        className={`mt-3 min-h-14 w-full rounded-lg border border-card-red font-display text-xl font-semibold ${sure ? 'bg-[#c4202a] text-white' : 'text-card-red'}`}>{sure ? `Yes, delete this ${e.kind}` : `Delete ${e.kind}`}</button>
+        className={`key mt-4 min-h-14 w-full font-display text-xl font-semibold ${sure ? 'key-stop' : 'text-card-red'}`}>{sure ? `Yes, delete this ${e.kind}` : `Delete ${e.kind}`}</button>
     </Sheet>
   )
 }

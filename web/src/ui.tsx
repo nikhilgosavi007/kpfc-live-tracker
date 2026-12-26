@@ -33,16 +33,18 @@ export function Side({ slot, captain }: { slot: Slot; captain?: boolean }) {
 /** Marks a row that opens another page. */
 export function Chevron({ back }: { back?: boolean }) {
   return (
-    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={`shrink-0 text-pitch ${back ? 'rotate-180' : ''}`}>
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={`shrink-0 opacity-70 ${back ? '-ml-1.5 rotate-180' : '-mr-1'}`}>
       <path d="m7.5 4 6 6-6 6" />
     </svg>
   )
 }
 
-/** Spreads the pressed colour a little past the text. */
-export const tapRow = '-mx-2 rounded-md px-2 transition-colors active:bg-stand'
-/** Small bordered button for secondary links. */
-export const smallBtn = 'inline-flex min-h-11 items-center gap-1.5 rounded-md border border-rail bg-stand px-3 font-semibold active:bg-rail'
+/** A row that opens another page, as a raised card. */
+export const tapRow = 'key key-row px-3.5'
+/** Small button for secondary links. */
+export const smallBtn = 'key inline-flex min-h-11 items-center gap-1 px-3.5 font-semibold'
+/** Stack of raised rows. */
+export const rows = 'space-y-3.5'
 
 export function LiveBadge({ children = 'Live' }: { children?: ReactNode }) {
   return (
@@ -176,7 +178,7 @@ export function Timeline({ m, onEdit }: { m: Match; onEdit?: (e: MatchEvent) => 
               <span className="font-semibold">{player(e.playerId)?.name ?? 'Unknown player'}</span>
               {detail && <span className="block text-sm text-dim">{detail}</span>}
             </span>
-            {onEdit && <button onClick={() => onEdit(e)} className="min-h-11 rounded-md border border-rail px-3 text-sm font-semibold">Edit</button>}
+            {onEdit && <button onClick={() => onEdit(e)} className="key min-h-11 px-3.5 text-sm font-semibold">Edit</button>}
           </li>
         )
       })}
@@ -184,7 +186,7 @@ export function Timeline({ m, onEdit }: { m: Match; onEdit?: (e: MatchEvent) => 
   )
 }
 
-export function MatchRow({ m }: { m: Match }) {
+export function MatchRow({ m, to = `/match/${m.number}` }: { m: Match; to?: string }) {
   const { s, team } = useData()
   const started = m.status !== 'scheduled'
   const line = (slot: Slot, score: number) => (
@@ -195,7 +197,7 @@ export function MatchRow({ m }: { m: Match }) {
     </div>
   )
   return (
-    <Link to={`/match/${m.number}`} className={`${tapRow} flex items-center gap-3 py-3`}>
+    <Link to={to} className={`${tapRow} flex items-center gap-3 py-3`}>
       <div className="w-16 shrink-0 text-sm text-dim">
         <div className="font-semibold text-chalk">{m.status === 'live' ? <LiveBadge /> : started ? 'Full time' : fmtTime(m.scheduledStart, s.tournament.timezone)}</div>
         Match {m.number}

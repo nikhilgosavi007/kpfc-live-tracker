@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { currentMatch, upcoming, useData } from '../api'
-import { Chevron, LiveBadge, MatchRow, matchTitle, Pitch, Section, Shirt, smallBtn, Suspended, tapRow, Timeline } from '../ui'
+import { Chevron, LiveBadge, MatchRow, matchTitle, Pitch, rows, Section, Shirt, Suspended, tapRow, Timeline } from '../ui'
 import { fmtTime } from '../util'
 
 export function Live() {
@@ -44,8 +44,8 @@ export function Live() {
 
       {later.length > 0 && (
         <Section title="Next up" aside={<span className="text-sm text-dim">scheduled times</span>}>
-          <div className="divide-y divide-rail">
-            {later.slice(0, 2).map((m) => <div key={m.id}><MatchRow m={m} />{m.suspended.length > 0 && <div className="pb-3 pl-20"><Suspended m={m} /></div>}</div>)}
+          <div className={rows}>
+            {later.slice(0, 2).map((m) => <div key={m.id}><MatchRow m={m} />{m.suspended.length > 0 && <div className="mt-2.5 pl-3.5"><Suspended m={m} /></div>}</div>)}
           </div>
         </Section>
       )}
@@ -53,16 +53,19 @@ export function Live() {
         <Section title="Last result"><MatchRow m={done.at(-1)!} /></Section>
       )}
       {s.standings.some((r) => r.played > 0) && !champion && (
-        <Section title="Table" aside={<Link to="/table" className={smallBtn}>Full table<Chevron /></Link>}>
+        <Section title="Table">
+          <Link to="/table" className={`${tapRow} block pt-2 pb-3`}>
           <ol>
             {s.standings.map((r) => (
-              <li key={r.teamId} className={r.position === 4 ? 'border-t-2 border-dashed border-rail text-dim' : ''}><Link to={`/team/${team(r.teamId)?.code}`} className={`${tapRow} flex min-h-11 items-center gap-3`}>
+              <li key={r.teamId} className={r.position === 4 ? 'border-t-2 border-dashed border-rail text-dim' : ''}><div className="flex min-h-10 items-center gap-3">
                 <span className="w-4 font-display text-xl font-bold">{r.position}</span><Shirt team={team(r.teamId)} size={22} />
                 <span className="flex-1 font-semibold">{team(r.teamId)?.name}</span>
-                <span className="font-display text-xl font-bold tabular-nums">{r.points} <span className="text-base font-semibold text-dim">pts</span></span><Chevron />
-              </Link></li>
+                <span className="font-display text-xl font-bold tabular-nums">{r.points} <span className="text-base font-semibold text-dim">pts</span></span>
+              </div></li>
             ))}
           </ol>
+          <span className="mt-1 flex items-center justify-center gap-1 font-semibold">See the full table<Chevron /></span>
+          </Link>
         </Section>
       )}
       {!now && done.length === 0 && next[0] && <p className="mt-6 text-sm text-dim">Final at {fmtTime(final!.scheduledStart, s.tournament.timezone)}.</p>}

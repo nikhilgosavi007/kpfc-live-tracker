@@ -9,7 +9,7 @@ export function Knockout() {
   const get = (st: Stage) => s.matches.find((m) => m.stage === st)!
 
   const tie = (m: Match) => (
-    <Link to={`/match/${m.number}`} className={`block rounded-lg bg-stand p-4 transition-colors active:bg-rail ${m.stage === 'final' ? 'ring-2 ring-pitch' : ''}`}>
+    <Link to={`/match/${m.number}`} className={`key key-row block p-4 ${m.stage === 'final' ? 'outline-2 outline-offset-0 outline-pitch' : ''}`}>
       <div className="mb-2 flex items-center gap-2">
         <h2 className="flex-1 text-2xl">{stageName(m)}</h2>
         {m.status === 'live' ? <LiveBadge /> : <span className="text-sm text-dim">{m.status === 'scheduled' ? fmtTime(m.scheduledStart, s.tournament.timezone) : 'Full time'}</span>}
@@ -25,7 +25,7 @@ export function Knockout() {
     </Link>
   )
   const link = (text: string) => (
-    <div className="flex items-center gap-3 py-1 pl-6 text-sm text-dim"><span className="h-9 w-0.5 bg-rail" />{text}</div>
+    <div className="flex items-center gap-3 pt-2.5 pb-1.5 pl-6 text-sm text-dim"><span className="h-9 w-0.5 bg-rail" />{text}</div>
   )
   return (
     <>

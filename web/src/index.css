@@ -10,6 +10,12 @@
   --on-pitch: #04240f;
   --amber: #ffb938;
   --card-red: #ff5a5f;
+  --key: #33488f;
+  --key-edge: #1a2757;
+  --row: #1b2c61;
+  --row-edge: #0a1330;
+  --go-edge: #168a4e;
+  --shine: rgb(255 255 255 / 0.18);
   color-scheme: dark;
 }
 :root[data-theme='light'] {
@@ -22,6 +28,12 @@
   --on-pitch: #ffffff;
   --amber: #945a00;
   --card-red: #c4202a;
+  --key: #dfe6f7;
+  --key-edge: #a9b7da;
+  --row: #ffffff;
+  --row-edge: #c3cde6;
+  --go-edge: #064f28;
+  --shine: rgb(255 255 255 / 0.5);
   color-scheme: light;
 }
 
@@ -45,6 +57,25 @@ h1, h2, h3 { @apply font-display font-semibold; text-wrap: balance; }
 button { touch-action: manipulation; cursor: pointer; }
 button:disabled { cursor: default; }
 :focus-visible { outline: 3px solid var(--pitch); outline-offset: 2px; }
+
+/* Raised keys: everything tappable has an edge and sinks when pressed. */
+@layer components {
+  .key {
+    --face: var(--key);
+    --edge: var(--key-edge);
+    background: var(--face);
+    border-radius: 0.75rem;
+    box-shadow: 0 4px 0 var(--edge), inset 0 1px 0 var(--shine);
+    transition: transform 0.08s ease-out, box-shadow 0.08s ease-out, opacity 0.15s;
+  }
+  .key:active:not(:disabled), .key[aria-pressed='true'] {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 var(--edge), inset 0 1px 0 var(--shine);
+  }
+  .key-row { --face: var(--row); --edge: var(--row-edge); }
+  .key-go, .key[aria-pressed='true']:not(.key-own) { --face: var(--pitch); --edge: var(--go-edge); color: var(--on-pitch); }
+  .key-stop { --face: #c4202a; --edge: #7f0f17; color: #fff; }
+}
 
 /* Mown turf. Always green, in both themes. */
 .turf {
