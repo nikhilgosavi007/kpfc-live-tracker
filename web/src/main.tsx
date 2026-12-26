@@ -10,6 +10,7 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Link, NavLink, Outlet, Route, Routes, useLocation } from 'react-router'
 import { startAnalytics } from './analytics'
 import { isRehearsal, SnapshotContext, useSnapshotQuery } from './api'
+import { CookieBar } from './CookieBar'
 import { PracticeBar } from './Practice'
 import { ErrorBoundary } from './ErrorBoundary'
 import { Knockout } from './pages/Knockout'
@@ -69,7 +70,7 @@ function Public() {
         <Link to="/" className="flex items-center gap-2.5 font-display text-2xl font-bold"><img src="/crest.webp" alt="" className="h-12 w-auto" />KPFC live</Link>
       </header>
       <main className="mx-auto max-w-2xl px-4 pb-32"><ErrorBoundary key={pathname}><Outlet /></ErrorBoundary></main>
-      <VisitorTour />
+      <VisitorTour><CookieBar /></VisitorTour>
       <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-rail bg-stand pb-[env(safe-area-inset-bottom)]" aria-label="Main">
         <div className="mx-auto flex max-w-2xl">
           {tabs.map(([to, label]) => (

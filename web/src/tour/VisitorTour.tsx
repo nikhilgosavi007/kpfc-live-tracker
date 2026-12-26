@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { isRehearsal, useData } from '../api'
 import { Tour, type TourStep } from './Tour'
@@ -19,7 +19,8 @@ const steps: (TourStep & { at: string })[] = [
   { at: '/', art: 'check', title: 'That\'s it', body: 'Enjoy the matches. Keep this page open and the score updates by itself.', next: 'Watch live' },
 ]
 
-export function VisitorTour() {
+/** Children show only while the tour isn't running. */
+export function VisitorTour({ children }: { children?: ReactNode }) {
   const { s } = useData()
   const { pathname } = useLocation()
   const go = useNavigate()
@@ -37,7 +38,7 @@ export function VisitorTour() {
     return () => window.removeEventListener(START, start)
   }, [go])
 
-  if (index === undefined || !s) return null
+  if (index === undefined || !s) return children
   const show = (i: number) => {
     if (steps[i].at !== pathname) go(steps[i].at)
     setIndex(i)

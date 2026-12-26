@@ -1,11 +1,13 @@
 import { useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
+import { setCookieChoice, useCookieChoice } from '../analytics'
 import { useData } from '../api'
 import { startVisitorTour } from '../tour/VisitorTour'
 import type { PlayerStat } from '../types'
 import { Card, Chevron, MatchRow, rows, Section, Shirt, smallBtn, tapRow, TeamName } from '../ui'
 
 export function More() {
+  const cookies = useCookieChoice() === 'yes'
   const [light, setLight] = useState(document.documentElement.dataset.theme === 'light')
   const toggle = () => {
     const next = !light
@@ -27,9 +29,13 @@ export function More() {
           <span><span className="block font-display text-2xl font-semibold">Light mode</span><span className="text-dim">Easier to read in bright sun</span></span>
           <span className={`flex h-8 w-14 shrink-0 rounded-full p-1 ${light ? 'justify-end bg-pitch' : 'bg-rail'}`}><span className="size-6 rounded-full bg-white" /></span>
         </button>
+        <button onClick={() => setCookieChoice(cookies ? 'no' : 'yes')} role="switch" aria-checked={cookies} className={row}>
+          <span><span className="block font-display text-2xl font-semibold">Visitor cookies</span><span className="text-dim">Lets us count you once, not on every visit</span></span>
+          <span className={`flex h-8 w-14 shrink-0 rounded-full p-1 ${cookies ? 'justify-end bg-pitch' : 'bg-rail'}`}><span className="size-6 rounded-full bg-white" /></span>
+        </button>
       </div>
       <Link to="/admin" reloadDocument className={`${smallBtn} mt-10`}>Organiser login<Chevron /></Link>
-      <p className="mt-6 text-sm text-dim">This site uses Microsoft Clarity, with cookies, to see how many people visit and how they use the pages. <a className="underline underline-offset-4" href="https://privacy.microsoft.com/privacystatement" target="_blank" rel="noreferrer">Microsoft privacy statement</a></p>
+      <p className="mt-6 text-sm text-dim">This site uses Microsoft Clarity to see how many people visit and how they use the pages. It uses cookies only if you allow them. <a className="underline underline-offset-4" href="https://privacy.microsoft.com/privacystatement" target="_blank" rel="noreferrer">Microsoft privacy statement</a></p>
     </>
   )
 }
