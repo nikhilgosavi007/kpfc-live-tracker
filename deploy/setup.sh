@@ -22,8 +22,8 @@ ask_login() {
   local user pass hash
   read -rp "Organiser username: " user
   [[ "$user" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "Use letters, numbers, dot, dash or underscore."; exit 1; }
-  read -rsp "Organiser password (10 to 72 characters): " pass; echo
-  [ "${#pass}" -ge 10 ] || { echo "Too short."; exit 1; }
+  read -rsp "Organiser password (8 to 72 characters): " pass; echo
+  [ "${#pass}" -ge 8 ] || { echo "Too short. Use at least 8 characters."; exit 1; }
   hash=$(printf '%s\n' "$pass" | docker run --rm -i --network none kpfc-app hash-password)
   put ADMIN_USERNAME "$user"
   put ADMIN_PASSWORD_HASH "'$hash'"
