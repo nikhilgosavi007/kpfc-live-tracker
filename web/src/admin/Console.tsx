@@ -1,5 +1,5 @@
 import { AnimatePresence } from 'motion/react'
-import { useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { isRehearsal, upcoming, useData } from '../api'
 import type { Match, MatchEvent, Team } from '../types'
@@ -8,6 +8,9 @@ import { clockText, fmtTime, useServerNow } from '../util'
 import { EditSheet, EntrySheet } from './Entry'
 import { primeAudio, useTimeUp } from './timekeeper'
 import { btn, Confirm, field, primary, Sheet, useKit } from './kit'
+
+/** Seconds until a finished match confirms itself, unless the screen is touched. */
+const AUTO_CONFIRM = 3
 
 type Open =
   | { is: 'entry'; kind: 'goal' | 'card'; team: Team; at: number }
@@ -40,6 +43,33 @@ export function MatchConsole({ m, onConfirmed }: { m: Match; onConfirmed?: () =>
   const other = s.matches.find((x) => x.status === 'live' && x.id !== m.id)
 
   const over = useTimeUp(m, now)
+
+  const confirmResult = async () => {
+    if (await act('POST', `/admin/matches/${m.id}/confirm`, {})) (onConfirmed ?? (() => go(next ? `/admin/match/${next.number}` : '/admin')))()
+  }
+
+  // Counts down only when this screen saw the match end (or its shootout saved), so a match
+  // reopened for a correction never confirms itself.
+  const [left, setLeft] = useState(0)
+  const was = useRef(m.status)
+  useEffect(() => {
+    if (was.current === 'live' && m.status === 'ended' && !m.needsShootout && !demo) setLeft(AUTO_CONFIRM)
+    if (m.status !== 'ended') setLeft(0)
+    was.current = m.status
+  }, [m.status, m.needsShootout, demo])
+  const confirmRef = useRef(confirmResult)
+  confirmRef.current = confirmResult
+  useEffect(() => {
+    if (!left) return
+    const t = setTimeout(() => {
+      setLeft(left - 1)
+      if (left === 1) void confirmRef.current()
+    }, 1000)
+    // On the document, so a touch counts even while the last panel is still sliding away.
+    const stop = () => setLeft(0)
+    document.addEventListener('pointerdown', stop, true)
+    return () => { clearTimeout(t); document.removeEventListener('pointerdown', stop, true) }
+  }, [left])
 
   const clock = (action: string, at = Date.now()) => act('POST', `/admin/matches/${m.id}/clock`, { action, agoMs: Date.now() - at })
   // Starting the wrong real match, or testing on it, deserves a question. A normal start doesn't.
@@ -121,11 +151,12 @@ export function MatchConsole({ m, onConfirmed }: { m: Match; onConfirmed?: () =>
       {m.status === 'ended' && (
         <>
           <Pitch m={m} flash={false} />
-          <p className="mt-4 text-dim">Check the score and the scorers. The table and knockout update when you confirm.</p>
+          <p className="mt-4 text-dim">{left ? 'Something wrong? Touch anywhere to stop and fix it.' : 'Check the score and the scorers. The table and knockout update when you confirm.'}</p>
           <div className="mt-3"><Timeline m={m} onEdit={(event) => setOpen({ is: 'edit', event })} /></div>
-          {m.needsShootout ? <Shootout m={m} /> : (
-            <button disabled={busy} onClick={async () => { if (await act('POST', `/admin/matches/${m.id}/confirm`, {})) (onConfirmed ?? (() => go(next ? `/admin/match/${next.number}` : '/admin')))() }} data-tour="confirm" className={`${primary} mt-5`}>
-              Confirm result {m.homeScore}:{m.awayScore}
+          {m.needsShootout ? <Shootout m={m} onSaved={() => setLeft(AUTO_CONFIRM)} /> : (
+            <button disabled={busy} onClick={() => void confirmResult()} data-tour="confirm" className={`${primary} relative mt-5 overflow-hidden`}>
+              {left ? `Confirming ${m.homeScore}:${m.awayScore} in ${left}` : `Confirm result ${m.homeScore}:${m.awayScore}`}
+              {left > 0 && <span className="drain absolute inset-x-0 bottom-0 h-1.5 bg-on-pitch/50" style={{ animationDuration: `${AUTO_CONFIRM}s` }} />}
             </button>
           )}
           <h2 className="mt-8 text-xl">Missed something?</h2>
@@ -156,7 +187,7 @@ export function MatchConsole({ m, onConfirmed }: { m: Match; onConfirmed?: () =>
   )
 }
 
-function Shootout({ m }: { m: Match }) {
+function Shootout({ m, onSaved }: { m: Match; onSaved: () => void }) {
   const { team } = useData()
   const { act, busy } = useKit()
   const [v, setV] = useState({ home: 0, away: 0 })
@@ -175,7 +206,7 @@ function Shootout({ m }: { m: Match }) {
       <h2 className="text-2xl">Penalty shootout</h2>
       <p className="mb-4 text-dim">The match is level. Enter the penalties each team scored.</p>
       <div className="flex gap-2">{step('home')}{step('away')}</div>
-      <button disabled={busy || v.home === v.away} onClick={() => void act('POST', `/admin/matches/${m.id}/shootout`, v)} className={`${primary} mt-5`}>Save shootout</button>
+      <button disabled={busy || v.home === v.away} onClick={async () => { if (await act('POST', `/admin/matches/${m.id}/shootout`, v)) onSaved() }} className={`${primary} mt-5`}>Save shootout</button>
     </div>
   )
 }
