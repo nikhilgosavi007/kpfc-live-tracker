@@ -36,7 +36,7 @@ export function clockText(m: Match, now: number): ClockText {
   return {
     main: mmss(base + Math.min(e, c.periodMs)),
     extra: e >= c.periodMs ? '+' + short(e - c.periodMs) : undefined,
-    note: c.phase === 'paused' ? 'Clock stopped' : c.periods > 1 && c.phase === 'running' ? (c.period === 1 ? 'First half' : 'Second half') : undefined,
+    note: c.phase === 'paused' ? 'Clock paused' : c.periods > 1 && c.phase === 'running' ? (c.period === 1 ? 'First half' : 'Second half') : undefined,
   }
 }
 

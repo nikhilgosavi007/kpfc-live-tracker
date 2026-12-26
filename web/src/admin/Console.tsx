@@ -135,7 +135,7 @@ export function MatchConsole({ m, onConfirmed }: { m: Match; onConfirmed?: () =>
               {c.phase === 'break' ? (over ? 'The break is over' : text.note) : over ? 'Time is up. End it on the referee\'s whistle.' : text.note}
             </div>
             <div data-tour="clock-buttons" className="mt-3 flex gap-3">
-              {c.phase === 'running' && <button disabled={busy} data-tour="stop" onClick={() => setOpen({ is: 'stop', at: Date.now() })} className={`${btn} flex-1`}>Stop</button>}
+              {c.phase === 'running' && <button disabled={busy} data-tour="stop" onClick={() => setOpen({ is: 'stop', at: Date.now() })} className={`${btn} flex-1`}>Pause</button>}
               {c.phase === 'paused' && <button disabled={busy} data-tour="resume" onClick={() => void clock('start')} className={`${primary} min-h-14 flex-1`}>Resume</button>}
               {c.phase !== 'break' && <button disabled={busy} onClick={() => setOpen({ is: 'reset', at: Date.now() })} className={`${btn} flex-1`}>Reset</button>}
               {c.phase === 'break' && <button disabled={busy} onClick={() => void clock('start')} className={primary}>Start second half</button>}
@@ -179,7 +179,7 @@ export function MatchConsole({ m, onConfirmed }: { m: Match; onConfirmed?: () =>
       <AnimatePresence>
         {open?.is === 'entry' && <EntrySheet key="entry" m={m} team={open.team} kind={open.kind} tappedAt={open.at} onClose={close} />}
         {open?.is === 'edit' && <EditSheet key="edit" m={m} event={open.event} onClose={close} />}
-        {open?.is === 'stop' && <Confirm key="stop" title="Stop the clock?" text="It stops at the moment you tapped Stop. Tap Resume when play restarts." yes="Stop clock" onYes={() => void clock('stop', open.at)} onClose={close} />}
+        {open?.is === 'stop' && <Confirm key="stop" title="Pause the clock?" text="Best to let it run: time lost can be added as extra time at the end. Pause only for a long break, then tap Resume." yes="Pause clock" onYes={() => void clock('stop', open.at)} onClose={close} />}
         {open?.is === 'reset' && <Confirm key="reset" danger title="Reset the clock to zero?" text={`The time played in this ${c.periods > 1 ? 'half' : 'match'} is lost. Goals and cards stay.`} yes="Reset clock" onYes={() => void clock('reset', open.at)} onClose={close} />}
         {open?.is === 'end' && <Confirm key="end" title={`${endLabel}?`} text={over ? 'The extra time played is saved.' : 'Time is not up yet. You can\'t restart the clock after this.'} danger={!over} yes={endLabel} onYes={() => void clock('end_period', open.at)} onClose={close} />}
         {open?.is === 'reopen' && <Reopen key="reopen" m={m} onClose={close} />}

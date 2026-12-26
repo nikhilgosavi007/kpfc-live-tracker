@@ -84,7 +84,7 @@ function makeSteps(home: string, away: string): DemoStep[] {
     { target: 'details', press: 'done', panel: true, art: 'check', title: 'Add details, or don\'t', body: 'How it was scored and the assist are optional. In a real match this closes by itself after 4 seconds.' },
     { target: 'card-away', art: 'cards', title: 'Yellow and red cards', body: `Works the same way: tap Card on the ${away} side, choose the colour, then the player. Two yellows count as a red.` },
     { target: 'edit', art: 'pencil', title: 'Made a mistake?', body: 'Tap Edit next to any goal or card to change the player, the minute, or delete it.' },
-    { target: 'clock-buttons', art: 'pause', title: 'Injury or a break in play', body: 'Stop pauses the clock, and Resume starts it again. Both Stop and Reset ask you first, so a slip does no harm.' },
+    { target: 'clock-buttons', art: 'pause', title: 'Try not to pause', body: 'For short stops, let the clock run and play the lost time as extra time at the end. Pause is only for a long break, such as a serious injury.' },
     { target: 'clock', clockTo: 597_000, art: 'extra', title: 'When time is up', body: 'Your phone beeps at 10:00. The clock then counts extra time in orange and saves it for you.' },
     { target: 'end', press: 'end', art: 'whistle', title: 'Final whistle', body: 'Tap End match when the referee blows, not when the clock says so.' },
     { target: 'yes', press: 'yes', panel: true, art: 'whistle', title: 'It asks once more', body: 'You can\'t restart the clock after this, so there is a second tap.' },
