@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { useData } from '../api'
 import type { PlayerStat } from '../types'
-import { Card, MatchRow, Section, Shirt, TeamName } from '../ui'
+import { Card, Chevron, MatchRow, Section, Shirt, smallBtn, tapRow, TeamName } from '../ui'
 
 export function More() {
   const [light, setLight] = useState(document.documentElement.dataset.theme === 'light')
@@ -14,19 +14,20 @@ export function More() {
     try { localStorage.theme = next ? 'light' : 'dark' } catch { /* private mode */ }
   }
   const row = 'flex min-h-16 w-full items-center justify-between gap-4 py-3 text-left'
+  const link = `${tapRow} flex min-h-16 items-center justify-between gap-4 py-3`
   return (
     <>
       <h1 className="text-4xl font-bold">More</h1>
       <div className="mt-3 divide-y divide-rail">
         {[['/stats', 'Stats', 'Top scorers, assists, cards and awards'], ['/rules', 'Rules', 'How the tournament works']].map(([to, a, b]) => (
-          <Link key={to} to={to} className={row}><span><span className="block font-display text-2xl font-semibold">{a}</span><span className="text-dim">{b}</span></span></Link>
+          <Link key={to} to={to} className={link}><span><span className="block font-display text-2xl font-semibold">{a}</span><span className="text-dim">{b}</span></span><Chevron /></Link>
         ))}
         <button onClick={toggle} role="switch" aria-checked={light} className={row}>
           <span><span className="block font-display text-2xl font-semibold">Light mode</span><span className="text-dim">Easier to read in bright sun</span></span>
           <span className={`flex h-8 w-14 shrink-0 rounded-full p-1 ${light ? 'justify-end bg-pitch' : 'bg-rail'}`}><span className="size-6 rounded-full bg-white" /></span>
         </button>
       </div>
-      <Link to="/admin" className="mt-10 inline-block py-3 text-sm text-dim underline underline-offset-4">Organiser login</Link>
+      <Link to="/admin" className={`${smallBtn} mt-10`}>Organiser login<Chevron /></Link>
     </>
   )
 }
@@ -95,8 +96,8 @@ export function Teams() {
       <h1 className="text-4xl font-bold">Teams</h1>
       <div className="mt-3 divide-y divide-rail">
         {s.teams.map((t) => (
-          <Link key={t.id} to={`/team/${t.code}`} className="flex items-center gap-4 py-4">
-            <Shirt team={t} size={48} /><span><span className="block font-display text-2xl font-semibold"><TeamName team={t} /></span><span className="text-dim">{t.jersey} jersey, {t.players.length} players</span></span>
+          <Link key={t.id} to={`/team/${t.code}`} className={`${tapRow} flex items-center gap-4 py-4`}>
+            <Shirt team={t} size={48} /><span className="flex-1"><span className="block font-display text-2xl font-semibold"><TeamName team={t} /></span><span className="text-dim">{t.jersey} jersey, {t.players.length} players</span></span><Chevron />
           </Link>
         ))}
       </div>

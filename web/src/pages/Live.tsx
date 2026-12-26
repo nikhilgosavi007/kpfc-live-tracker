@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { currentMatch, upcoming, useData } from '../api'
-import { LiveBadge, MatchRow, matchTitle, Pitch, Section, Shirt, Suspended, Timeline } from '../ui'
+import { Chevron, LiveBadge, MatchRow, matchTitle, Pitch, Section, Shirt, smallBtn, Suspended, tapRow, Timeline } from '../ui'
 import { fmtTime } from '../util'
 
 export function Live() {
@@ -53,14 +53,14 @@ export function Live() {
         <Section title="Last result"><MatchRow m={done.at(-1)!} /></Section>
       )}
       {s.standings.some((r) => r.played > 0) && !champion && (
-        <Section title="Table" aside={<Link to="/table" className="text-sm font-semibold text-pitch underline underline-offset-4">Full table</Link>}>
+        <Section title="Table" aside={<Link to="/table" className={smallBtn}>Full table<Chevron /></Link>}>
           <ol>
             {s.standings.map((r) => (
-              <li key={r.teamId} className={`flex items-center gap-3 py-2 ${r.position === 4 ? 'border-t-2 border-dashed border-rail text-dim' : ''}`}>
+              <li key={r.teamId} className={r.position === 4 ? 'border-t-2 border-dashed border-rail text-dim' : ''}><Link to={`/team/${team(r.teamId)?.code}`} className={`${tapRow} flex min-h-11 items-center gap-3`}>
                 <span className="w-4 font-display text-xl font-bold">{r.position}</span><Shirt team={team(r.teamId)} size={22} />
                 <span className="flex-1 font-semibold">{team(r.teamId)?.name}</span>
-                <span className="font-display text-xl font-bold tabular-nums">{r.points} <span className="text-base font-semibold text-dim">pts</span></span>
-              </li>
+                <span className="font-display text-xl font-bold tabular-nums">{r.points} <span className="text-base font-semibold text-dim">pts</span></span><Chevron />
+              </Link></li>
             ))}
           </ol>
         </Section>

@@ -1,7 +1,7 @@
 import { Link, useParams } from 'react-router'
 import { useData } from '../api'
 import type { Match, Team } from '../types'
-import { Card, LiveBadge, MatchRow, matchTitle, Pitch, Section, Shirt, Suspended, Timeline } from '../ui'
+import { Card, Chevron, LiveBadge, MatchRow, matchTitle, Pitch, Section, Shirt, Suspended, Timeline } from '../ui'
 import { fmtTime, minutes } from '../util'
 
 export function Matches() {
@@ -24,7 +24,7 @@ export function Matches() {
 function Squad({ m, team }: { m: Match; team: Team }) {
   return (
     <div className="min-w-0">
-      <Link to={`/team/${team.code}`} className="flex min-h-11 items-center gap-2 leading-tight font-semibold underline decoration-rail underline-offset-4"><Shirt team={team} size={26} />{team.name}</Link>
+      <Link to={`/team/${team.code}`} className="mb-1 flex min-h-12 items-center gap-2 rounded-md border border-rail bg-stand px-2 leading-tight font-semibold active:bg-rail"><Shirt team={team} size={26} /><span className="min-w-0 flex-1">{team.name}</span><Chevron /></Link>
       <ul className="divide-y divide-rail">
         {team.players.map((p) => {
           const out = m.sentOff.includes(p.id) ? 'sent off' : m.suspended.includes(p.id) ? 'suspended' : ''

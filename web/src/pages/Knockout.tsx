@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { useData } from '../api'
-import { LiveBadge, Shirt, Side } from '../ui'
+import { Chevron, LiveBadge, Shirt, Side } from '../ui'
 import type { Match, Stage } from '../types'
 import { fmtTime, stageName } from '../util'
 
@@ -9,10 +9,11 @@ export function Knockout() {
   const get = (st: Stage) => s.matches.find((m) => m.stage === st)!
 
   const tie = (m: Match) => (
-    <Link to={`/match/${m.number}`} className={`block rounded-lg bg-stand p-4 ${m.stage === 'final' ? 'ring-2 ring-pitch' : ''}`}>
-      <div className="mb-2 flex items-baseline justify-between">
-        <h2 className="text-2xl">{stageName(m)}</h2>
+    <Link to={`/match/${m.number}`} className={`block rounded-lg bg-stand p-4 transition-colors active:bg-rail ${m.stage === 'final' ? 'ring-2 ring-pitch' : ''}`}>
+      <div className="mb-2 flex items-center gap-2">
+        <h2 className="flex-1 text-2xl">{stageName(m)}</h2>
         {m.status === 'live' ? <LiveBadge /> : <span className="text-sm text-dim">{m.status === 'scheduled' ? fmtTime(m.scheduledStart, s.tournament.timezone) : 'Full time'}</span>}
+        <Chevron />
       </div>
       {[{ slot: m.home, n: m.homeScore, p: m.shootout?.home }, { slot: m.away, n: m.awayScore, p: m.shootout?.away }].map(({ slot, n, p }, i) => (
         <div key={i} className={`flex items-center gap-3 py-1.5 ${m.winnerId && m.winnerId !== slot.teamId ? 'text-dim' : ''}`}>

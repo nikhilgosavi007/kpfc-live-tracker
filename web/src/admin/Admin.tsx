@@ -1,10 +1,10 @@
 import { AnimatePresence } from 'motion/react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type ReactElement } from 'react'
-import { Link, Outlet, Route, Routes } from 'react-router'
+import { Link, Outlet, Route, Routes, useMatch } from 'react-router'
 import { ApiError, call, currentMatch, isRehearsal, slug, upcoming, useData } from '../api'
 import type { Player, Team } from '../types'
-import { MatchRow, matchTitle, Section, Shirt } from '../ui'
+import { Chevron, MatchRow, matchTitle, Section, Shirt, smallBtn, tapRow } from '../ui'
 import { Console } from './Console'
 import { btn, field, KitProvider, primary, Sheet, useKit } from './kit'
 
@@ -34,11 +34,12 @@ export default function Admin({ shell }: { shell: ReactElement }) {
 }
 
 function Frame() {
+  const home = useMatch('/admin')
   return (
     <>
       <header className="mx-auto flex max-w-lg items-center justify-between px-4 py-3">
-        <Link to="/admin" className="min-h-11 content-center font-display text-xl font-bold">All matches</Link>
-        <Link to="/" className="min-h-11 content-center text-sm text-dim underline underline-offset-4">Public site</Link>
+        {home ? <span className="font-display text-xl font-bold">Organiser</span> : <Link to="/admin" className={smallBtn}><Chevron back />All matches</Link>}
+        <Link to="/" className={smallBtn}>Public site<Chevron /></Link>
       </header>
       <main className="mx-auto max-w-lg px-4 pb-24"><Outlet /></main>
     </>
@@ -65,7 +66,7 @@ function Login({ onDone }: { onDone: () => void }) {
         {error && <p role="alert" className="font-semibold text-card-red">{error}</p>}
         <button disabled={busy} className={primary}>Log in</button>
       </form>
-      <Link to="/" className="mt-6 inline-block py-3 text-dim underline underline-offset-4">Back to live scores</Link>
+      <Link to="/" className={`${smallBtn} mt-6`}><Chevron back />Back to live scores</Link>
     </main>
   )
 }
@@ -112,7 +113,7 @@ function AdminRow({ number }: { number: number }) {
   return (
     <div className="relative">
       <div inert><MatchRow m={m} /></div>
-      <Link to={`/admin/match/${number}`} className="absolute inset-0" aria-label={`Open ${matchTitle(m)}`} />
+      <Link to={`/admin/match/${number}`} className="absolute -inset-x-2 inset-y-0 rounded-md active:bg-chalk/10" aria-label={`Open ${matchTitle(m)}`} />
     </div>
   )
 }
@@ -148,11 +149,11 @@ function EditTeams() {
     <>
       <h1 className="text-3xl font-bold">Teams and players</h1>
       {s.teams.map((t) => (
-        <Section key={t.id} title={t.name} aside={<button className="min-h-11 px-2 font-semibold text-pitch" onClick={() => setEdit({ team: t })}>Edit team</button>}>
+        <Section key={t.id} title={t.name} aside={<button className={smallBtn} onClick={() => setEdit({ team: t })}>Edit team</button>}>
           <div className="divide-y divide-rail">
             {t.players.map((p) => (
-              <button key={p.id} onClick={() => setEdit({ team: t, player: p })} className="flex min-h-12 w-full items-center justify-between text-left">
-                <span className="font-semibold">{p.name}</span><span className="text-sm text-dim">{p.isCaptain ? 'captain' : p.added ? 'added on match day' : ''}</span>
+              <button key={p.id} onClick={() => setEdit({ team: t, player: p })} className={`${tapRow} flex min-h-12 w-[calc(100%+1rem)] items-center gap-2 text-left`}>
+                <span className="flex-1 font-semibold">{p.name}</span><span className="text-sm text-dim">{p.isCaptain ? 'captain' : p.added ? 'added on match day' : ''}</span><Chevron />
               </button>
             ))}
           </div>

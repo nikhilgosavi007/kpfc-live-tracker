@@ -1,6 +1,6 @@
 import { motion } from 'motion/react'
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { useData } from '../api'
 import { LiveBadge, Shirt } from '../ui'
 import { signed } from '../util'
@@ -42,10 +42,10 @@ export function Table() {
             const t = team(r.teamId)!
             return (
               <motion.tr key={r.teamId} layout="position" onClick={() => go(`/team/${t.code}`)}
-                className={`cursor-pointer ${r.position === 4 ? 'border-t-2 border-dashed border-pitch' : 'border-t border-rail'}`}>
+                className={`cursor-pointer active:bg-stand ${r.position === 4 ? 'border-t-2 border-dashed border-pitch' : 'border-t border-rail'}`}>
                 <td className="font-display text-xl font-bold">{r.position}</td>
                 <th scope="row" className="max-w-24 py-2.5 text-left">
-                  <span className="flex items-center gap-2"><Shirt team={t} size={22} /><span className="leading-tight font-semibold">{t.name}{!round && r.live && <span className="block"><LiveBadge /></span>}</span></span>
+                  <span className="flex items-center gap-2"><Shirt team={t} size={22} /><span className="leading-tight font-semibold"><Link to={`/team/${t.code}`} onClick={(e) => e.stopPropagation()} className="underline decoration-pitch decoration-2 underline-offset-4">{t.name}</Link>{!round && r.live && <span className="block"><LiveBadge /></span>}</span></span>
                 </th>
                 <td className={td}>{r.played}</td><td className={td}>{r.won}</td><td className={td}>{r.drawn}</td><td className={td}>{r.lost}</td>
                 <td className={`${td} text-dim`}>{r.gf}</td><td className={`${td} text-dim`}>{r.ga}</td><td className={td}>{signed(r.gd)}</td>
@@ -55,7 +55,7 @@ export function Table() {
           })}
         </tbody>
       </table>
-      <p className="mt-3 text-sm text-dim">The top 3 go through to the knockout. Level teams are split by goal difference, goals scored, then their matches against each other.</p>
+      <p className="mt-3 text-sm text-dim">Tap a team to see its players. The top 3 go through to the knockout. Level teams are split by goal difference, goals scored, then their matches against each other.</p>
       {s.leagueComplete && rows.some((r) => r.tieUnresolved) && <p className="mt-2 text-sm font-semibold text-amber">Some teams are still level. A penalty shootout decides their order.</p>}
 
       {rows.some((r) => r.played > 0) && (

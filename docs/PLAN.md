@@ -56,7 +56,7 @@ hold phone numbers and personal metadata.
 | Refresh | Public polls every 5 s while a match is live, 30 s otherwise; clock ticks client-side between polls |
 | Offline | Not needed (organiser has good internet); events still carry client UUIDs for idempotency |
 | Clock | Server-authoritative, counts up, periods per stage, start/stop/reset (stop & reset confirm), auto-recorded extra time |
-| Corrections | Events editable/deletable (soft delete), undo snackbar, confirmed matches reopenable with reason, full audit log |
+| Corrections | Events editable/deletable (soft delete), confirmed matches reopenable with reason, full audit log |
 | Live table | Includes in-progress match as provisional; bracket uses confirmed results only |
 | Admin edits | Players (add/rename), team name/captain, kick-off times, match events. **No** fixture create/delete |
 | Rehearsal | Separate hidden "rehearsal" tournament in the same DB |
@@ -162,7 +162,7 @@ Admin — `/admin`:
 - Live console: huge clock, Stop/Reset (confirm dialogs), score, per-team
   **GOAL** / **CARD** buttons → bottom sheet with player tiles (captain first,
   Unknown, + Add player). Tap player = saved (2 taps); optional goal type /
-  assist / card reason chips linger ~4 s. Undo snackbar 5 s. Timeline with ✎.
+  assist / card reason chips linger ~4 s. Timeline with ✎.
   Vibrate + beep at regulation end; break countdown; screen wake lock.
 - End half / End match → full-time review → (shootout if knockout draw) →
   **Confirm result** → auto-advance to next match.

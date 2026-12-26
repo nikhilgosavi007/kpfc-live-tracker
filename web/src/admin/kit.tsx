@@ -1,21 +1,20 @@
-import { AnimatePresence, motion, usePresence } from 'motion/react'
+import { usePresence } from 'motion/react'
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { ApiError, call, useRefresh } from '../api'
 
 type Act = <T = unknown>(method: string, path: string, body?: unknown) => Promise<T | undefined>
-interface Kit { act: Act; busy: boolean; undo: (text: string, eventId: string) => void }
+interface Kit { act: Act; busy: boolean }
 const Ctx = createContext<Kit>(null!)
 export const useKit = () => useContext(Ctx)
 
 interface Failure { message: string; retry?: () => void }
 
-/** Runs saves one at a time, shows failures, and offers undo. */
+/** Runs saves one at a time and shows failures. */
 export function KitProvider({ onLoggedOut, children }: { onLoggedOut: () => void; children: ReactNode }) {
   const refresh = useRefresh()
   const [busy, setBusy] = useState(false)
   const queue = useRef<Promise<unknown>>(undefined)
   const [failure, setFailure] = useState<Failure>()
-  const [snack, setSnack] = useState<{ text: string; eventId: string }>()
 
   // Resolves to undefined when the save failed; the banner then explains why.
   // A second POST while one is in flight is a double tap and is dropped; edits wait their turn.
@@ -57,24 +56,9 @@ export function KitProvider({ onLoggedOut, children }: { onLoggedOut: () => void
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const undo = useCallback((text: string, eventId: string) => setSnack({ text, eventId }), [])
-  useEffect(() => {
-    if (!snack) return
-    const t = setTimeout(() => setSnack(undefined), 5000)
-    return () => clearTimeout(t)
-  }, [snack])
-
   return (
-    <Ctx value={{ act, busy, undo }}>
+    <Ctx value={{ act, busy }}>
       {children}
-      <AnimatePresence>
-        {snack && (
-          <motion.div role="status" initial={{ y: 80 }} animate={{ y: 0 }} exit={{ y: 120 }} className="fixed inset-x-4 bottom-4 z-30 mx-auto flex max-w-md items-center justify-between gap-3 rounded-lg bg-chalk py-2 pr-2 pl-4 text-night">
-            <span className="font-semibold">{snack.text}</span>
-            <button className="min-h-11 rounded-md bg-night px-4 font-semibold text-chalk" onClick={() => { void act('DELETE', `/admin/events/${snack.eventId}`); setSnack(undefined) }}>Undo</button>
-          </motion.div>
-        )}
-      </AnimatePresence>
       {failure && <FailureDialog failure={failure} onClose={() => setFailure(undefined)} />}
     </Ctx>
   )
@@ -114,11 +98,15 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
     return () => d.close()
   }, [])
 
+  // `remove` is a new function on every render, and the match clock re-renders the page
+  // several times a second. Depending on it would restart this timer forever.
+  const removeRef = useRef(remove)
+  removeRef.current = remove
   useEffect(() => {
     if (present) return
-    const t = setTimeout(remove, CLOSE_MS)
+    const t = setTimeout(() => removeRef.current?.(), CLOSE_MS)
     return () => clearTimeout(t)
-  }, [present, remove])
+  }, [present])
 
   // When the content changes height, glide to the new height instead of jumping.
   useEffect(() => {

@@ -68,7 +68,7 @@ function Chips<T extends string | number>({ label, options, value, onChange }: {
 /** Tap a player and it is saved. Optional details stay up briefly, then close. */
 export function EntrySheet({ m, team, kind, tappedAt, onClose }: { m: Match; team: Team; kind: 'goal' | 'card'; tappedAt: number; onClose: () => void }) {
   const { s, player } = useData()
-  const { act, undo } = useKit()
+  const { act } = useKit()
   const [own, setOwn] = useState(false)
   const [color, setColor] = useState<'yellow' | 'red'>()
   const [saved, setSaved] = useState<{ id: string; playerId: number }>()
@@ -85,7 +85,6 @@ export function EntrySheet({ m, team, kind, tappedAt, onClose }: { m: Match; tea
   const close = () => {
     if (closed.current) return // still sliding away
     closed.current = true
-    if (saved) undo(label, saved.id)
     onClose()
   }
   const closeRef = useRef(close)

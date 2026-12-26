@@ -95,7 +95,7 @@ createRoot(document.getElementById('root')!).render(
                   <Route path="teams" element={<Teams />} />
                   <Route path="team/:code" element={<TeamPage />} />
                   <Route path="rules" element={<Rules />} />
-                  <Route path="*" element={<p className="pt-10">This page doesn't exist. <Link className="font-semibold text-pitch underline" to="/">Go to live scores</Link></p>} />
+                  <Route path="*" element={<p className="pt-10">This page doesn't exist. <Link className="font-semibold text-pitch underline underline-offset-4" to="/">Go to live scores</Link></p>} />
                 </Route>
               </Route>
               <Route path="admin/*" element={<Admin shell={<Shell />} />} />

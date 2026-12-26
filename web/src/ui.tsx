@@ -30,6 +30,20 @@ export function Side({ slot, captain }: { slot: Slot; captain?: boolean }) {
   return <>{slotName(slot.label)}{hint && <span className="block text-sm font-normal opacity-75">currently {hint.name}</span>}</>
 }
 
+/** Marks a row that opens another page. */
+export function Chevron({ back }: { back?: boolean }) {
+  return (
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={`shrink-0 text-pitch ${back ? 'rotate-180' : ''}`}>
+      <path d="m7.5 4 6 6-6 6" />
+    </svg>
+  )
+}
+
+/** Spreads the pressed colour a little past the text. */
+export const tapRow = '-mx-2 rounded-md px-2 transition-colors active:bg-stand'
+/** Small bordered button for secondary links. */
+export const smallBtn = 'inline-flex min-h-11 items-center gap-1.5 rounded-md border border-rail bg-stand px-3 font-semibold active:bg-rail'
+
 export function LiveBadge({ children = 'Live' }: { children?: ReactNode }) {
   return (
     <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-pitch">
@@ -181,7 +195,7 @@ export function MatchRow({ m }: { m: Match }) {
     </div>
   )
   return (
-    <Link to={`/match/${m.number}`} className="flex items-center gap-4 py-3">
+    <Link to={`/match/${m.number}`} className={`${tapRow} flex items-center gap-3 py-3`}>
       <div className="w-16 shrink-0 text-sm text-dim">
         <div className="font-semibold text-chalk">{m.status === 'live' ? <LiveBadge /> : started ? 'Full time' : fmtTime(m.scheduledStart, s.tournament.timezone)}</div>
         Match {m.number}
@@ -190,6 +204,7 @@ export function MatchRow({ m }: { m: Match }) {
         {line(m.home, m.homeScore)}{line(m.away, m.awayScore)}
         {m.shootout && <div className="text-sm text-dim">{team(m.winnerId)?.name ?? 'Decided'} {m.winnerId ? 'won ' : ''}{Math.max(m.shootout.home, m.shootout.away)}:{Math.min(m.shootout.home, m.shootout.away)} on penalties</div>}
       </div>
+      <Chevron />
     </Link>
   )
 }
