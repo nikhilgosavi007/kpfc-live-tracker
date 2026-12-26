@@ -51,6 +51,21 @@ func Run(ctx context.Context, s *store.Store) error {
 	return ensure(ctx, s, "rehearsal", "Rehearsal", false)
 }
 
+// ResetRehearsal wipes the practice copy and creates it again. The queries only
+// match the hidden tournament, so the real one cannot be touched.
+func ResetRehearsal(ctx context.Context, s *store.Store) error {
+	if err := s.Tx(ctx, func(q *db.Queries) error {
+		// Matches go first because their events reference teams and players.
+		if err := q.DeleteRehearsalMatches(ctx); err != nil {
+			return err
+		}
+		return q.DeleteRehearsal(ctx)
+	}); err != nil {
+		return err
+	}
+	return Run(ctx, s)
+}
+
 func ensure(ctx context.Context, s *store.Store, slug, name string, public bool) error {
 	_, err := s.GetTournament(ctx, slug)
 	if err == nil {

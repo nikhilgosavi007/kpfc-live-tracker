@@ -10,6 +10,7 @@ import (
 	"github.com/google/uuid"
 
 	"kpfc/internal/domain"
+	"kpfc/internal/seed"
 	"kpfc/internal/store"
 	"kpfc/internal/store/db"
 )
@@ -595,6 +596,19 @@ func (s *Server) tiebreak(w http.ResponseWriter, r *http.Request) error {
 		}
 		return store.Audit(ctx, q, actor(r), "tiebreak", "tournament", t.ID, nil, in, "")
 	}); err != nil {
+		return err
+	}
+	return ok(w)
+}
+
+// resetRehearsal clears the practice copy. It takes no input, so there is no way
+// to point it at the real tournament.
+func (s *Server) resetRehearsal(w http.ResponseWriter, r *http.Request) error {
+	ctx := r.Context()
+	if err := seed.ResetRehearsal(ctx, s.store); err != nil {
+		return err
+	}
+	if err := store.Audit(ctx, s.store.Queries, actor(r), "rehearsal.reset", "tournament", "rehearsal", nil, nil, ""); err != nil {
 		return err
 	}
 	return ok(w)

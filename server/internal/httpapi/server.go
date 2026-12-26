@@ -58,6 +58,7 @@ func New(s *store.Store, cfg Config) http.Handler {
 			r.Post("/admin/teams/{id}/players", handle(srv.addPlayer))
 			r.Patch("/admin/teams/{id}", handle(srv.editTeam))
 			r.Patch("/admin/players/{id}", handle(srv.editPlayer))
+			r.Post("/admin/rehearsal/reset", handle(srv.resetRehearsal))
 			r.Put("/admin/t/{slug}/tiebreak", handle(srv.tiebreak))
 			r.Get("/admin/t/{slug}/export.json", handle(srv.exportJSON))
 			r.Get("/admin/t/{slug}/export.csv", handle(srv.exportCSV))

@@ -2,12 +2,13 @@ import { AnimatePresence } from 'motion/react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type ReactElement } from 'react'
 import { Link, Outlet, Route, Routes, useLocation, useMatch } from 'react-router'
-import { ApiError, call, currentMatch, isRehearsal, slug, upcoming, useData } from '../api'
+import { ApiError, call, currentMatch, slug, upcoming, useData } from '../api'
 import type { Player, Team } from '../types'
 import { Chevron, MatchRow, matchTitle, rows, Section, Shirt, smallBtn, tapRow } from '../ui'
 import { ErrorBoundary } from '../ErrorBoundary'
 import { Console } from './Console'
-import { Demo, DemoButton } from './Demo'
+import { Demo, DemoButton, tourSeen } from './Demo'
+import { Tools } from './Tools'
 import { LiveStrip, OrganiserBar } from './Nav'
 import { primeAudio } from './timekeeper'
 import { Knockout } from '../pages/Knockout'
@@ -33,6 +34,7 @@ export default function Admin({ shell }: { shell: ReactElement }) {
             <Route index element={<Home />} />
             <Route path="match/:number" element={<Console />} />
             <Route path="teams" element={<EditTeams />} />
+            <Route path="tools" element={<Tools />} />
             <Route path="table" element={<Table />} />
             <Route path="knockout" element={<Knockout />} />
             <Route path="stats" element={<Stats />} />
@@ -87,8 +89,6 @@ function Login({ onDone }: { onDone: () => void }) {
 
 function Home() {
   const { s } = useData()
-  const { act } = useKit()
-  const qc = useQueryClient()
   const pinned = currentMatch(s) ?? upcoming(s)[0]
   const tied = s.leagueComplete && s.standings.some((r) => r.tieUnresolved)
   return (
@@ -99,22 +99,10 @@ function Home() {
           {pinned.status === 'live' ? 'Continue' : pinned.status === 'ended' ? 'Confirm' : 'Open'} {matchTitle(pinned).replace(/^./, (c) => c.toLowerCase())}
         </Link>
       )}
-      <DemoButton />
+      {!tourSeen() && <div className="mt-4"><DemoButton /></div>}
       <Section title="All matches">
         <div className={rows}>
           {s.matches.map((m) => <MatchRow key={m.id} m={m} />)}
-        </div>
-      </Section>
-      <Section title="Tools">
-        <div className="space-y-4">
-          <Link to="/admin/teams" className={`${btn} grid w-full place-items-center`}>Edit teams and players</Link>
-          <div className="grid grid-cols-2 gap-3">
-            <a href={`/api/admin/t/${slug}/export.csv`} className={`${btn} grid place-items-center`}>Export CSV</a>
-            <a href={`/api/admin/t/${slug}/export.json`} className={`${btn} grid place-items-center`}>Export JSON</a>
-          </div>
-          {s.leagueComplete && !tied && <button className={`${btn} w-full`} onClick={() => void act('PUT', `/admin/t/${slug}/tiebreak`, { order: [] })}>Clear league shootout order</button>}
-          <a href={isRehearsal ? '/admin' : '/rehearsal/admin'} className={`${btn} grid w-full place-items-center`}>{isRehearsal ? 'Leave the rehearsal' : 'Practise in the rehearsal'}</a>
-          <button className={`${btn} w-full`} onClick={async () => { if (await act('POST', '/admin/logout', {})) qc.setQueryData(['me'], null) }}>Log out</button>
         </div>
       </Section>
     </>

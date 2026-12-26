@@ -17,6 +17,8 @@ export interface TourStep {
 interface Box { x: number; y: number; w: number; h: number }
 const PAD = 8, GAP = 58, EDGE = 12
 const find = (name?: string) => (name ? document.querySelector<HTMLElement>(`[data-tour="${name}"]`) : null)
+/** Height of the practice bar, which covers the top of the page. */
+const barHeight = () => (document.documentElement.style.getPropertyValue('--bar') ? 56 : 0)
 const spring = { type: 'spring', stiffness: 260, damping: 30 } as const
 
 /** Dark overlay with a spotlight, an arrow and a card that explains one thing at a time. */
@@ -66,7 +68,7 @@ export function Tour({ steps, index, onIndex, onClose, onBack }: {
       if (!scrolled) {
         scrolled = true
         if (el.closest('dialog')) el.scrollIntoView({ block: 'nearest' })
-        else if (!el.closest('nav')) window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - 28, behavior: 'smooth' })
+        else if (!el.closest('nav')) window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - 28 - barHeight(), behavior: 'smooth' })
       }
       const r = el.getBoundingClientRect()
       const now = [r.x, r.y, r.width, r.height].map(Math.round).join()

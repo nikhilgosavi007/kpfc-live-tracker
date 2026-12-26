@@ -10,7 +10,7 @@ export function OrganiserBar() {
   const m = currentMatch(s) ?? upcoming(s)[0]
   const onMatch = !!useMatch('/admin/match/:number')
   const tabs: [string, string, boolean?][] = [
-    [m ? `/admin/match/${m.number}` : '/admin', 'Match', onMatch], ['/admin', 'All matches'], ['/admin/table', 'Table'], ['/admin/knockout', 'Knockout'], ['/admin/stats', 'Stats'],
+    [m ? `/admin/match/${m.number}` : '/admin', 'Match', onMatch], ['/admin', 'Matches'], ['/admin/table', 'Table'], ['/admin/knockout', 'Knockout'], ['/admin/stats', 'Stats'], ['/admin/tools', 'Tools'],
   ]
   return (
     <nav aria-label="Organiser" className="fixed inset-x-0 bottom-0 z-20 border-t border-rail bg-stand pb-[env(safe-area-inset-bottom)]">
@@ -32,7 +32,7 @@ export function LiveStrip() {
   if (!m) return null
   const text = clockText(m, now)
   return (
-    <Link to={`/admin/match/${m.number}`} className={`key sticky top-2 z-10 mb-5 flex min-h-14 items-center gap-2.5 px-3.5 ${over || m.status === 'ended' ? 'key-alert' : ''}`}>
+    <Link to={`/admin/match/${m.number}`} className={`key sticky top-[calc(var(--bar,0px)+0.5rem)] z-10 mb-5 flex min-h-14 items-center gap-2.5 px-3.5 ${over || m.status === 'ended' ? 'key-alert' : ''}`}>
       <Shirt team={team(m.home.teamId)} /><span className="font-display text-2xl font-bold tabular-nums">{m.homeScore}:{m.awayScore}</span><Shirt team={team(m.away.teamId)} />
       <span className="flex-1 text-center font-display text-xl font-semibold tabular-nums">{m.status === 'ended' ? 'Confirm result' : <>{text.main}{text.extra && ` ${text.extra}`}</>}</span>
       <span className="text-sm font-semibold">{over ? 'Time is up' : 'Back to match'}</span><Chevron />

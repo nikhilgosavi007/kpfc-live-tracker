@@ -1,7 +1,7 @@
 import { AnimatePresence } from 'motion/react'
 import { useState, type CSSProperties } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { upcoming, useData } from '../api'
+import { isRehearsal, upcoming, useData } from '../api'
 import type { Match, MatchEvent, Team } from '../types'
 import { Card, LiveBadge, matchTitle, Pitch, Shirt, Suspended, Timeline } from '../ui'
 import { clockText, fmtTime, useServerNow } from '../util'
@@ -13,6 +13,7 @@ type Open =
   | { is: 'entry'; kind: 'goal' | 'card'; team: Team; at: number }
   | { is: 'edit'; event: MatchEvent }
   | { is: 'stop' | 'reset' | 'end'; at: number }
+  | { is: 'kickoff'; at: number; why: string }
   | { is: 'reopen' } | { is: 'time' }
 
 export function Console() {
@@ -26,7 +27,7 @@ export function Console() {
 /** `onConfirmed` replaces moving on to the next match; the demo uses it. */
 export function MatchConsole({ m, onConfirmed }: { m: Match; onConfirmed?: () => void }) {
   const { s, team } = useData()
-  const { act, busy } = useKit()
+  const { act, busy, demo } = useKit()
   const go = useNavigate()
   const [open, setOpen] = useState<Open>()
   const close = () => setOpen(undefined)
@@ -41,6 +42,15 @@ export function MatchConsole({ m, onConfirmed }: { m: Match; onConfirmed?: () =>
   const over = useTimeUp(m, now)
 
   const clock = (action: string, at = Date.now()) => act('POST', `/admin/matches/${m.id}/clock`, { action, agoMs: Date.now() - at })
+  // Starting the wrong real match, or testing on it, deserves a question. A normal start doesn't.
+  const kickOff = () => {
+    const first = upcoming(s)[0]
+    const early = Date.parse(m.scheduledStart) - (Date.now() + s.offset) > 45 * 60_000
+    const why = early ? `This is the real tournament, and this match is scheduled for ${fmtTime(m.scheduledStart, s.tournament.timezone)}. To try things out, use Practice mode under Tools.`
+      : first && first.id !== m.id ? `Match ${first.number} comes first and hasn't been played yet.` : ''
+    if (why && !demo && !isRehearsal) setOpen({ is: 'kickoff', at: Date.now(), why })
+    else void clock('start')
+  }
   const endLabel = c.period < c.periods ? 'End first half' : 'End match'
 
   const entryButtons = home && away && (
@@ -74,7 +84,7 @@ export function MatchConsole({ m, onConfirmed }: { m: Match; onConfirmed?: () =>
             <Suspended m={m} />
             {!home || !away ? <p className="text-dim">The teams appear here once the earlier results are confirmed.</p>
               : other ? <p>Match {other.number} is still in progress. <Link to={`/admin/match/${other.number}`} className="font-semibold text-pitch underline">Go to it</Link></p>
-              : <button disabled={busy} data-tour="kickoff" onClick={() => void clock('start')} className={`${primary} min-h-24 text-4xl`}>Kick off</button>}
+              : <button disabled={busy} data-tour="kickoff" onClick={kickOff} className={`${primary} min-h-24 text-4xl`}>Kick off</button>}
             <button onClick={() => setOpen({ is: 'time' })} className={`${btn} w-full`}>Change kick-off time</button>
           </div>
         </>
@@ -135,6 +145,7 @@ export function MatchConsole({ m, onConfirmed }: { m: Match; onConfirmed?: () =>
       <AnimatePresence>
         {open?.is === 'entry' && <EntrySheet key="entry" m={m} team={open.team} kind={open.kind} tappedAt={open.at} onClose={close} />}
         {open?.is === 'edit' && <EditSheet key="edit" m={m} event={open.event} onClose={close} />}
+        {open?.is === 'kickoff' && <Confirm key="kickoff" danger title={`Kick off match ${m.number} now?`} text={open.why} yes="Kick off" onYes={() => void clock('start', open.at)} onClose={close} />}
         {open?.is === 'stop' && <Confirm key="stop" title="Pause the clock?" text="Best to let it run: time lost can be added as extra time at the end. Pause only for a long break, then tap Resume." yes="Pause clock" onYes={() => void clock('stop', open.at)} onClose={close} />}
         {open?.is === 'reset' && <Confirm key="reset" danger title="Reset the clock to zero?" text={`The time played in this ${c.periods > 1 ? 'half' : 'match'} is lost. Goals and cards stay.`} yes="Reset clock" onYes={() => void clock('reset', open.at)} onClose={close} />}
         {open?.is === 'end' && <Confirm key="end" title={`${endLabel}?`} text={over ? 'The extra time played is saved.' : 'Time is not up yet. You can\'t restart the clock after this.'} danger={!over} yes={endLabel} onYes={() => void clock('end_period', open.at)} onClose={close} />}

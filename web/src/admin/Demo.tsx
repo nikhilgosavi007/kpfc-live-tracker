@@ -91,9 +91,12 @@ function makeSteps(home: string, away: string): DemoStep[] {
     { target: 'yes', press: 'yes', panel: true, art: 'whistle', title: 'It asks once more', body: 'You can\'t restart the clock after this, so there is a second tap.' },
     { target: 'confirm', press: 'confirm', art: 'check', title: 'Check and confirm', body: 'Look over the score, then confirm. The table updates and the next match opens.' },
     { target: 'bar', art: 'table', title: 'Table and stats', body: 'Look at the table, knockout and stats whenever you like. The clock keeps running, and Match brings you back.' },
-    { art: 'crest', title: 'You\'re ready', body: 'Semi-finals and the final add half-time and, if level, a penalty shootout. The app leads you through both. Keep your sound on.', next: 'Go to matches' },
+    { art: 'crest', title: 'You\'re ready', body: 'Semi-finals and the final add half-time and, if level, a penalty shootout. The app leads you through both. Keep your sound on. To try it alone, use Practice mode under Tools.', next: 'Go to matches' },
   ]
 }
+
+const SEEN = 'organiser-tour-seen'
+export const tourSeen = () => { try { return !!localStorage.getItem(SEEN) } catch { return false } }
 
 export function Demo() {
   const { s: real } = useData()
@@ -137,14 +140,14 @@ export function Demo() {
       <SnapshotContext value={s}>
         <KitContext value={kit}><MatchConsole key={round} m={s.matches[0]} onConfirmed={() => {}} /><OrganiserBar /></KitContext>
       </SnapshotContext>
-      <Tour steps={steps} index={index} onIndex={enter} onBack={back} onClose={() => go('/admin')} />
+      <Tour steps={steps} index={index} onIndex={enter} onBack={back} onClose={() => { try { localStorage.setItem(SEEN, '1') } catch { /* private mode */ } go('/admin') }} />
     </div>
   )
 }
 
 export function DemoButton() {
   return (
-    <Link to="/admin/demo" className={`${smallBtn} mt-4 min-h-16 w-full justify-between text-left`}>
+    <Link to="/admin/demo" className={`${smallBtn} min-h-16 w-full justify-between text-left`}>
       <span><span className="block text-lg">Learn how it works</span><span className="block text-sm font-normal text-dim">A guided tour with a pretend match</span></span>
       <span className="font-display text-xl">Start</span>
     </Link>

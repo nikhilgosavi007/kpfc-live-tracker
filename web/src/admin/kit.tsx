@@ -4,7 +4,7 @@ import { ApiError, call, useRefresh } from '../api'
 
 export type Act = <T = unknown>(method: string, path: string, body?: unknown) => Promise<T | undefined>
 interface Kit { act: Act; busy: boolean; demo?: boolean }
-export const KitContext = createContext<Kit>(null!)
+export const KitContext = createContext<Kit>({ act: async () => undefined, busy: false })
 export const useKit = () => useContext(KitContext)
 
 interface Failure { message: string; retry?: () => void }

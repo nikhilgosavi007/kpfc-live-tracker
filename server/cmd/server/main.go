@@ -74,17 +74,7 @@ func resetRehearsal() error {
 		return err
 	}
 	defer s.Pool.Close()
-	// Only ever the hidden rehearsal copy; the queries cannot touch the real one.
-	// Matches go first because their events reference teams and players.
-	if err := s.Tx(ctx, func(q *db.Queries) error {
-		if err := q.DeleteRehearsalMatches(ctx); err != nil {
-			return err
-		}
-		return q.DeleteRehearsal(ctx)
-	}); err != nil {
-		return err
-	}
-	return seed.Run(ctx, s)
+	return seed.ResetRehearsal(ctx, s)
 }
 
 // resetMatches clears goals, cards, clock and shootouts. Teams, players and

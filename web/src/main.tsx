@@ -9,6 +9,7 @@ import { lazy, StrictMode, Suspense, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Link, NavLink, Outlet, Route, Routes, useLocation } from 'react-router'
 import { isRehearsal, SnapshotContext, useSnapshotQuery } from './api'
+import { PracticeBar } from './Practice'
 import { ErrorBoundary } from './ErrorBoundary'
 import { Knockout } from './pages/Knockout'
 import { Live } from './pages/Live'
@@ -30,7 +31,7 @@ function Shell() {
         {q.isError ? (
           <>
             <h1 className="text-3xl">Scores can't be loaded</h1>
-            <p className="mt-2 text-dim">{isRehearsal ? 'Log in as an organiser to see the rehearsal.' : 'Check your connection. This page keeps trying every few seconds.'}</p>
+            <p className="mt-2 text-dim">{isRehearsal ? 'Log in as an organiser to use practice mode.' : 'Check your connection. This page keeps trying every few seconds.'}</p>
             {isRehearsal && <a className="mt-4 inline-block font-semibold text-pitch underline" href="/admin">Log in</a>}
           </>
         ) : <p className="text-dim">Loading scores</p>}
@@ -39,7 +40,7 @@ function Shell() {
   }
   return (
     <SnapshotContext value={q.data}>
-      {isRehearsal && <div className="bg-amber px-4 py-1.5 text-center text-sm font-semibold text-night">Rehearsal. Nothing here affects the real tournament.</div>}
+      {isRehearsal && <PracticeBar />}
       {q.isError && <Stale at={q.dataUpdatedAt} />}
       <Outlet />
     </SnapshotContext>
@@ -50,7 +51,7 @@ function Stale({ at }: { at: number }) {
   const { data } = useSnapshotQuery()
   const age = Math.round((useServerNow(data!) - data!.offset - at) / 1000)
   return (
-    <div role="status" className="sticky top-0 z-30 bg-amber px-4 py-2 text-center text-sm font-semibold text-night">
+    <div role="status" className="sticky top-(--bar,0px) z-30 bg-amber px-4 py-2 text-center text-sm font-semibold text-night">
       Reconnecting. Last updated {age < 90 ? `${age} seconds` : `${Math.round(age / 60)} minutes`} ago.
     </div>
   )
