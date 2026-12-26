@@ -4,7 +4,7 @@ PORT = $(shell sed -n 's/^PORT=//p' deploy/.env 2>/dev/null | tail -1)
 
 .DEFAULT_GOAL := help
 .PHONY: help setup update start stop restart status logs port password \
-	funnel funnel-off backup backups restore practice-reset rehearse db test
+	funnel funnel-off backup backups restore reset-match reset-matches practice-reset rehearse db test
 
 help: ## Show this list
 	@awk -F ':.*## ' '/^[a-z-]+:.*## /{printf "  make %-16s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -61,6 +61,17 @@ restore: ## Replace all data with a backup: make restore FILE=deploy/backups/x.d
 	$(COMPOSE) stop app
 	$(COMPOSE) exec -T postgres pg_restore -U kpfc -d kpfc --clean --if-exists --single-transaction < "$(FILE)"; \
 		code=$$?; $(COMPOSE) up -d --wait; exit $$code
+
+reset-match: ## Set one real match back to not started: make reset-match N=1
+	@test -n "$(N)" || { echo "Give a match number: make reset-match N=1"; exit 1; }
+	@printf 'This removes the score, goals, cards and clock of REAL match %s. Type yes to go on: ' "$(N)"; read -r a; [ "$$a" = yes ]
+	@$(MAKE) --no-print-directory backup
+	@$(COMPOSE) run --rm -T app reset-match "$(N)" </dev/null
+
+reset-matches: ## Set ALL real matches back to not started
+	@printf 'This removes every score, goal, card and clock of the REAL tournament. Type yes to go on: '; read -r a; [ "$$a" = yes ]
+	@$(MAKE) --no-print-directory backup
+	@$(COMPOSE) run --rm -T app reset-matches </dev/null
 
 practice-reset: ## Clear the practice copy (never touches the real tournament)
 	$(COMPOSE) run --rm -T app reset-rehearsal </dev/null

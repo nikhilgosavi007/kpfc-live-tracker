@@ -46,6 +46,8 @@ Run `make` to list them all. The ones you'll need most:
 | `make password` | change the organiser login |
 | `make backup` | back up right now |
 | `make restore FILE=...` | go back to a backup |
+| `make reset-match N=1` | set one real match back to not started |
+| `make reset-matches` | set every real match back to not started |
 | `make practice-reset` | clear the practice copy |
 
 ## Networks and ports

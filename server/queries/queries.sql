@@ -124,3 +124,21 @@ DELETE FROM tournaments WHERE slug = 'rehearsal' AND NOT is_public;
 
 -- name: DeleteRehearsalMatches :exec
 DELETE FROM matches WHERE tournament_id IN (SELECT id FROM tournaments WHERE slug = 'rehearsal' AND NOT is_public);
+
+-- name: ClearEvents :execrows
+DELETE FROM match_events WHERE match_id = ANY(sqlc.arg(ids)::bigint[]);
+
+-- name: ClearClock :exec
+DELETE FROM clock_events WHERE match_id = ANY(sqlc.arg(ids)::bigint[]);
+
+-- name: ClearShootouts :exec
+DELETE FROM shootouts WHERE match_id = ANY(sqlc.arg(ids)::bigint[]);
+
+-- name: ClearOverrides :exec
+DELETE FROM standing_overrides WHERE tournament_id = $1;
+
+-- name: UnplayMatches :exec
+UPDATE matches SET status = 'scheduled', confirmed_at = NULL, updated_at = now(),
+    home_team_id = CASE WHEN stage = 'league' THEN home_team_id END,
+    away_team_id = CASE WHEN stage = 'league' THEN away_team_id END
+WHERE id = ANY(sqlc.arg(ids)::bigint[]);

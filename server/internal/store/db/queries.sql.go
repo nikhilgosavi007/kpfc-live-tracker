@@ -12,6 +12,45 @@ import (
 	"github.com/google/uuid"
 )
 
+const clearClock = `-- name: ClearClock :exec
+DELETE FROM clock_events WHERE match_id = ANY($1::bigint[])
+`
+
+func (q *Queries) ClearClock(ctx context.Context, ids []int64) error {
+	_, err := q.db.Exec(ctx, clearClock, ids)
+	return err
+}
+
+const clearEvents = `-- name: ClearEvents :execrows
+DELETE FROM match_events WHERE match_id = ANY($1::bigint[])
+`
+
+func (q *Queries) ClearEvents(ctx context.Context, ids []int64) (int64, error) {
+	result, err := q.db.Exec(ctx, clearEvents, ids)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
+const clearOverrides = `-- name: ClearOverrides :exec
+DELETE FROM standing_overrides WHERE tournament_id = $1
+`
+
+func (q *Queries) ClearOverrides(ctx context.Context, tournamentID int64) error {
+	_, err := q.db.Exec(ctx, clearOverrides, tournamentID)
+	return err
+}
+
+const clearShootouts = `-- name: ClearShootouts :exec
+DELETE FROM shootouts WHERE match_id = ANY($1::bigint[])
+`
+
+func (q *Queries) ClearShootouts(ctx context.Context, ids []int64) error {
+	_, err := q.db.Exec(ctx, clearShootouts, ids)
+	return err
+}
+
 const deleteOtherUsers = `-- name: DeleteOtherUsers :exec
 DELETE FROM users WHERE username <> $1
 `
@@ -748,6 +787,18 @@ type SetMatchTeamsParams struct {
 
 func (q *Queries) SetMatchTeams(ctx context.Context, arg SetMatchTeamsParams) error {
 	_, err := q.db.Exec(ctx, setMatchTeams, arg.ID, arg.HomeTeamID, arg.AwayTeamID)
+	return err
+}
+
+const unplayMatches = `-- name: UnplayMatches :exec
+UPDATE matches SET status = 'scheduled', confirmed_at = NULL, updated_at = now(),
+    home_team_id = CASE WHEN stage = 'league' THEN home_team_id END,
+    away_team_id = CASE WHEN stage = 'league' THEN away_team_id END
+WHERE id = ANY($1::bigint[])
+`
+
+func (q *Queries) UnplayMatches(ctx context.Context, ids []int64) error {
+	_, err := q.db.Exec(ctx, unplayMatches, ids)
 	return err
 }
 

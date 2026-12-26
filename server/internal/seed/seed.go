@@ -40,9 +40,12 @@ var knockout = []struct {
 
 const date = "2026-12-27"
 
+// RealSlug is the public tournament.
+const RealSlug = "kpfc-2026"
+
 // Run creates the real tournament and the hidden rehearsal copy if missing.
 func Run(ctx context.Context, s *store.Store) error {
-	if err := ensure(ctx, s, "kpfc-2026", "KPFC Football Tournament", true); err != nil {
+	if err := ensure(ctx, s, RealSlug, "KPFC Football Tournament", true); err != nil {
 		return err
 	}
 	return ensure(ctx, s, "rehearsal", "Rehearsal", false)

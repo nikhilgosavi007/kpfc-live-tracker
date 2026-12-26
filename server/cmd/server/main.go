@@ -3,6 +3,8 @@
 //	server                 run the site
 //	server hash-password   read a password on stdin, print its bcrypt hash
 //	server reset-rehearsal wipe and re-seed the hidden rehearsal tournament
+//	server reset-match N   set match N of the real tournament back to not started
+//	server reset-matches   set every match of the real tournament back to not started
 package main
 
 import (
@@ -14,6 +16,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -39,6 +42,8 @@ func main() {
 		err = hashPassword()
 	case "reset-rehearsal":
 		err = resetRehearsal()
+	case "reset-match", "reset-matches":
+		err = resetMatches(os.Args[1:])
 	default:
 		err = fmt.Errorf("unknown command %q", cmd)
 	}
@@ -80,6 +85,73 @@ func resetRehearsal() error {
 		return err
 	}
 	return seed.Run(ctx, s)
+}
+
+// resetMatches clears goals, cards, clock and shootouts. Teams, players and
+// kick-off times stay as they are.
+func resetMatches(args []string) error {
+	only := 0
+	if args[0] == "reset-match" {
+		if len(args) != 2 {
+			return errors.New("give a match number, for example: reset-match 1")
+		}
+		n, err := strconv.Atoi(args[1])
+		if err != nil || n < 1 {
+			return fmt.Errorf("%q is not a match number", args[1])
+		}
+		only = n
+	}
+	ctx := context.Background()
+	s, err := store.Open(ctx, os.Getenv("DATABASE_URL"))
+	if err != nil {
+		return err
+	}
+	defer s.Pool.Close()
+	return s.Tx(ctx, func(q *db.Queries) error {
+		t, err := q.GetTournament(ctx, seed.RealSlug)
+		if err != nil {
+			return err
+		}
+		if _, err := q.LockTournament(ctx, t.ID); err != nil {
+			return err
+		}
+		matches, err := q.ListMatches(ctx, t.ID)
+		if err != nil {
+			return err
+		}
+		var ids []int64
+		for _, m := range matches {
+			if only == 0 || int(m.Number) == only {
+				ids = append(ids, m.ID)
+			}
+		}
+		if len(ids) == 0 {
+			return fmt.Errorf("there is no match %d", only)
+		}
+		n, err := q.ClearEvents(ctx, ids)
+		if err != nil {
+			return err
+		}
+		if err := q.ClearClock(ctx, ids); err != nil {
+			return err
+		}
+		if err := q.ClearShootouts(ctx, ids); err != nil {
+			return err
+		}
+		if err := q.UnplayMatches(ctx, ids); err != nil {
+			return err
+		}
+		if only == 0 {
+			if err := q.ClearOverrides(ctx, t.ID); err != nil {
+				return err
+			}
+		}
+		if err := store.Audit(ctx, q, "command line", strings.Join(args, " "), "tournament", t.ID, nil, nil, ""); err != nil {
+			return err
+		}
+		fmt.Printf("Reset %d match(es) to not started, removing %d goals and cards.\n", len(ids), n)
+		return nil
+	})
 }
 
 func env(key, def string) string {
