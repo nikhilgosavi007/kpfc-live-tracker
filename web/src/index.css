@@ -77,6 +77,11 @@ button:disabled { cursor: default; }
   .key-stop { --face: #c4202a; --edge: #7f0f17; color: #fff; }
 }
 
+/* Guided demo: room for the guide at the top, also when a panel is open. */
+.demo { padding-top: var(--guide, 7rem); }
+.demo .sheet-panel { max-height: calc(100dvh - var(--guide, 7rem)); }
+@keyframes tour { 50% { outline-offset: 8px; outline-color: transparent; } }
+
 /* Mown turf. Always green, in both themes. */
 .turf {
   color: #fff;

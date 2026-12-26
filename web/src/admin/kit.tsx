@@ -2,10 +2,10 @@ import { usePresence } from 'motion/react'
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { ApiError, call, useRefresh } from '../api'
 
-type Act = <T = unknown>(method: string, path: string, body?: unknown) => Promise<T | undefined>
+export type Act = <T = unknown>(method: string, path: string, body?: unknown) => Promise<T | undefined>
 interface Kit { act: Act; busy: boolean }
-const Ctx = createContext<Kit>(null!)
-export const useKit = () => useContext(Ctx)
+export const KitContext = createContext<Kit>(null!)
+export const useKit = () => useContext(KitContext)
 
 interface Failure { message: string; retry?: () => void }
 
@@ -57,10 +57,10 @@ export function KitProvider({ onLoggedOut, children }: { onLoggedOut: () => void
   }, [])
 
   return (
-    <Ctx value={{ act, busy }}>
+    <KitContext value={{ act, busy }}>
       {children}
       {failure && <FailureDialog failure={failure} onClose={() => setFailure(undefined)} />}
-    </Ctx>
+    </KitContext>
   )
 }
 

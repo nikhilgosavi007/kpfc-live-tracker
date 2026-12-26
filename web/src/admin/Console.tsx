@@ -60,7 +60,8 @@ export function Console() {
   return <MatchConsole key={m.id} m={m} />
 }
 
-function MatchConsole({ m }: { m: Match }) {
+/** `onConfirmed` replaces moving on to the next match; the demo uses it. */
+export function MatchConsole({ m, onConfirmed }: { m: Match; onConfirmed?: () => void }) {
   const { s, team } = useData()
   const { act, busy } = useKit()
   const go = useNavigate()
@@ -90,12 +91,12 @@ function MatchConsole({ m }: { m: Match }) {
     <div className="mt-4 grid grid-cols-2 gap-3">
       {[home, away].map((t) => (
         <div key={t.id} className="space-y-4">
-          <button disabled={busy} onClick={() => setOpen({ is: 'entry', kind: 'goal', team: t, at: Date.now() })}
+          <button disabled={busy} data-tour={t === home ? 'goal-home' : 'goal-away'} onClick={() => setOpen({ is: 'entry', kind: 'goal', team: t, at: Date.now() })}
             className="key flex min-h-28 w-full flex-col items-center justify-center gap-1 font-display text-3xl font-bold"
             style={{ '--face': t.code === 'A' ? '#24262d' : t.color, '--edge': `color-mix(in srgb, ${t.code === 'A' ? '#000' : t.color} 62%, #000)`, color: t.code === 'D' ? '#0b1636' : '#fff' } as CSSProperties}>
             Goal<span className="text-lg font-semibold">{t.name}</span>
           </button>
-          <button disabled={busy} onClick={() => setOpen({ is: 'entry', kind: 'card', team: t, at: Date.now() })} aria-label={`Card for ${t.name}`} className={`${btn} flex w-full items-center justify-center gap-2`}>
+          <button disabled={busy} data-tour={t === home ? 'card-home' : 'card-away'} onClick={() => setOpen({ is: 'entry', kind: 'card', team: t, at: Date.now() })} aria-label={`Card for ${t.name}`} className={`${btn} flex w-full items-center justify-center gap-2`}>
             <Card color="yellow" /><Card color="red" />Card
           </button>
         </div>
@@ -117,7 +118,7 @@ function MatchConsole({ m }: { m: Match }) {
             <Suspended m={m} />
             {!home || !away ? <p className="text-dim">The teams appear here once the earlier results are confirmed.</p>
               : other ? <p>Match {other.number} is still in progress. <Link to={`/admin/match/${other.number}`} className="font-semibold text-pitch underline">Go to it</Link></p>
-              : <button disabled={busy} onClick={() => void clock('start')} className={`${primary} min-h-24 text-4xl`}>Kick off</button>}
+              : <button disabled={busy} data-tour="kickoff" onClick={() => void clock('start')} className={`${primary} min-h-24 text-4xl`}>Kick off</button>}
             <button onClick={() => setOpen({ is: 'time' })} className={`${btn} w-full`}>Change kick-off time</button>
           </div>
         </>
@@ -125,7 +126,7 @@ function MatchConsole({ m }: { m: Match }) {
 
       {live && home && away && (
         <>
-          <div className="rounded-lg bg-stand p-4 text-center">
+          <div data-tour="clock" className="rounded-lg bg-stand p-4 text-center">
             <div role="timer" className={`font-display text-[5.5rem] leading-none font-bold tabular-nums ${c.phase === 'paused' ? 'text-dim' : ''}`}>
               {c.phase === 'break' ? <span className="text-6xl">Half time</span> : text.main}
               {text.extra && <span className="ml-3 align-middle text-4xl text-amber">{text.extra}</span>}
@@ -134,8 +135,8 @@ function MatchConsole({ m }: { m: Match }) {
               {c.phase === 'break' ? (over ? 'The break is over' : text.note) : over ? 'Time is up. End it on the referee\'s whistle.' : text.note}
             </div>
             <div className="mt-3 flex gap-3">
-              {c.phase === 'running' && <button disabled={busy} onClick={() => setOpen({ is: 'stop', at: Date.now() })} className={`${btn} flex-1`}>Stop</button>}
-              {c.phase === 'paused' && <button disabled={busy} onClick={() => void clock('start')} className={`${primary} min-h-14 flex-1`}>Resume</button>}
+              {c.phase === 'running' && <button disabled={busy} data-tour="stop" onClick={() => setOpen({ is: 'stop', at: Date.now() })} className={`${btn} flex-1`}>Stop</button>}
+              {c.phase === 'paused' && <button disabled={busy} data-tour="resume" onClick={() => void clock('start')} className={`${primary} min-h-14 flex-1`}>Resume</button>}
               {c.phase !== 'break' && <button disabled={busy} onClick={() => setOpen({ is: 'reset', at: Date.now() })} className={`${btn} flex-1`}>Reset</button>}
               {c.phase === 'break' && <button disabled={busy} onClick={() => void clock('start')} className={primary}>Start second half</button>}
             </div>
@@ -147,7 +148,7 @@ function MatchConsole({ m }: { m: Match }) {
           </div>
           {entryButtons}
           <div className="mt-5"><Timeline m={m} onEdit={(event) => setOpen({ is: 'edit', event })} /></div>
-          {c.phase !== 'break' && <button disabled={busy} onClick={() => setOpen({ is: 'end', at: Date.now() })} className={`mt-6 w-full ${over ? primary : btn}`}>{endLabel}</button>}
+          {c.phase !== 'break' && <button disabled={busy} data-tour="end" onClick={() => setOpen({ is: 'end', at: Date.now() })} className={`mt-6 w-full ${over ? primary : btn}`}>{endLabel}</button>}
         </>
       )}
 
@@ -157,7 +158,7 @@ function MatchConsole({ m }: { m: Match }) {
           <p className="mt-4 text-dim">Check the score and the scorers. The table and knockout update when you confirm.</p>
           <div className="mt-3"><Timeline m={m} onEdit={(event) => setOpen({ is: 'edit', event })} /></div>
           {m.needsShootout ? <Shootout m={m} /> : (
-            <button disabled={busy} onClick={async () => { if (await act('POST', `/admin/matches/${m.id}/confirm`, {})) go(next ? `/admin/match/${next.number}` : '/admin') }} className={`${primary} mt-5`}>
+            <button disabled={busy} onClick={async () => { if (await act('POST', `/admin/matches/${m.id}/confirm`, {})) (onConfirmed ?? (() => go(next ? `/admin/match/${next.number}` : '/admin')))() }} data-tour="confirm" className={`${primary} mt-5`}>
               Confirm result {m.homeScore}:{m.awayScore}
             </button>
           )}

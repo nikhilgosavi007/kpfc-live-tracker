@@ -6,6 +6,7 @@ import { ApiError, call, currentMatch, isRehearsal, slug, upcoming, useData } fr
 import type { Player, Team } from '../types'
 import { Chevron, MatchRow, matchTitle, rows, Section, Shirt, smallBtn, tapRow } from '../ui'
 import { Console } from './Console'
+import { Demo, DemoButton } from './Demo'
 import { btn, field, KitProvider, primary, Sheet, useKit } from './kit'
 
 export default function Admin({ shell }: { shell: ReactElement }) {
@@ -21,6 +22,7 @@ export default function Admin({ shell }: { shell: ReactElement }) {
     <KitProvider onLoggedOut={() => qc.setQueryData(['me'], null)}>
       <Routes>
         <Route element={shell}>
+          <Route path="demo" element={<Demo />} />
           <Route element={<Frame />}>
             <Route index element={<Home />} />
             <Route path="match/:number" element={<Console />} />
@@ -85,6 +87,7 @@ function Home() {
           {pinned.status === 'live' ? 'Continue' : pinned.status === 'ended' ? 'Confirm' : 'Open'} {matchTitle(pinned).replace(/^./, (c) => c.toLowerCase())}
         </Link>
       )}
+      <DemoButton />
       <Section title="All matches">
         <div className={rows}>
           {s.matches.map((m) => <MatchRow key={m.id} m={m} to={`/admin/match/${m.number}`} />)}

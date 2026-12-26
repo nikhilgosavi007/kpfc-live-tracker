@@ -123,7 +123,7 @@ export function EntrySheet({ m, team, kind, tappedAt, onClose }: { m: Match; tea
           </>
         )}
         {kind === 'card' && <Chips label="Reason. Optional" options={Object.entries(cardReasons) as [CardReason, string][]} value={reason} onChange={(v) => { setReason(v); detail({ cardReason: v ?? '' }) }} />}
-        <button onClick={close} className={`${primary} relative mt-6 overflow-hidden`}>
+        <button data-tour="done" onClick={close} className={`${primary} relative mt-6 overflow-hidden`}>
           Done
           <span key={touched} className="drain absolute inset-x-0 bottom-0 h-1.5 bg-on-pitch/50" style={{ animationDuration: `${LINGER}ms` }} />
         </button>

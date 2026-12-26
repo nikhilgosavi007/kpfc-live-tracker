@@ -178,7 +178,7 @@ export function Timeline({ m, onEdit }: { m: Match; onEdit?: (e: MatchEvent) => 
               <span className="font-semibold">{player(e.playerId)?.name ?? 'Unknown player'}</span>
               {detail && <span className="block text-sm text-dim">{detail}</span>}
             </span>
-            {onEdit && <button onClick={() => onEdit(e)} className="key min-h-11 px-3.5 text-sm font-semibold">Edit</button>}
+            {onEdit && <button data-tour="edit" onClick={() => onEdit(e)} className="key min-h-11 px-3.5 text-sm font-semibold">Edit</button>}
           </li>
         )
       })}
