@@ -29,7 +29,7 @@ export function Table() {
           </button>
         ))}
       </div>
-      <table className="mt-5 w-full">
+      <table data-tour="table" className="mt-5 w-full">
         <caption className="sr-only">{round ? `League table after round ${round}` : 'League table now'}</caption>
         <thead className="text-sm text-dim">
           <tr>

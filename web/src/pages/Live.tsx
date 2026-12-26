@@ -44,7 +44,7 @@ export function Live() {
 
       {later.length > 0 && (
         <Section title="Next up" aside={<span className="text-sm text-dim">scheduled times</span>}>
-          <div className={rows}>
+          <div data-tour="next-up" className={rows}>
             {later.slice(0, 2).map((m) => <div key={m.id}><MatchRow m={m} />{m.suspended.length > 0 && <div className="mt-2.5 pl-3.5"><Suspended m={m} /></div>}</div>)}
           </div>
         </Section>

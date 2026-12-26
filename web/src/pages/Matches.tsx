@@ -13,7 +13,7 @@ export function Matches() {
       <h1 className="text-4xl font-bold">Matches</h1>
       {rounds.map((r) => (
         <Section key={r} title={`Round ${r}`}>
-          <div className={rows}>{league.filter((m) => m.round === r).map((m) => <MatchRow key={m.id} m={m} />)}</div>
+          <div data-tour="match" className={rows}>{league.filter((m) => m.round === r).map((m) => <MatchRow key={m.id} m={m} />)}</div>
         </Section>
       ))}
       {s.matches.filter((m) => m.stage !== 'league').map((m) => <Section key={m.id} title={matchTitle(m)}><MatchRow m={m} /></Section>)}

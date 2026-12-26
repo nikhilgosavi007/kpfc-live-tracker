@@ -77,10 +77,8 @@ button:disabled { cursor: default; }
   .key-stop { --face: #c4202a; --edge: #7f0f17; color: #fff; }
 }
 
-/* Guided demo: room for the guide at the top, also when a panel is open. */
-.demo { padding-top: var(--guide, 7rem); }
-.demo .sheet-panel { max-height: calc(100dvh - var(--guide, 7rem)); }
-@keyframes tour { 50% { outline-offset: 8px; outline-color: transparent; } }
+/* The tour card is white in both themes. */
+.tour-card { --key: #dfe6f7; --key-edge: #a9b7da; --pitch: #35d482; --go-edge: #168a4e; --on-pitch: #04240f; --shine: rgb(255 255 255 / 0.5); }
 
 /* Mown turf. Always green, in both themes. */
 .turf {

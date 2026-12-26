@@ -134,7 +134,7 @@ export function MatchConsole({ m, onConfirmed }: { m: Match; onConfirmed?: () =>
             <div className={`mt-1 min-h-6 font-semibold ${over ? 'text-amber' : 'text-dim'}`}>
               {c.phase === 'break' ? (over ? 'The break is over' : text.note) : over ? 'Time is up. End it on the referee\'s whistle.' : text.note}
             </div>
-            <div className="mt-3 flex gap-3">
+            <div data-tour="clock-buttons" className="mt-3 flex gap-3">
               {c.phase === 'running' && <button disabled={busy} data-tour="stop" onClick={() => setOpen({ is: 'stop', at: Date.now() })} className={`${btn} flex-1`}>Stop</button>}
               {c.phase === 'paused' && <button disabled={busy} data-tour="resume" onClick={() => void clock('start')} className={`${primary} min-h-14 flex-1`}>Resume</button>}
               {c.phase !== 'break' && <button disabled={busy} onClick={() => setOpen({ is: 'reset', at: Date.now() })} className={`${btn} flex-1`}>Reset</button>}

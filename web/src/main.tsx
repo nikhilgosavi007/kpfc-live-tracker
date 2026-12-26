@@ -14,6 +14,7 @@ import { Live } from './pages/Live'
 import { MatchPage, Matches } from './pages/Matches'
 import { More, Rules, Stats, TeamPage, Teams } from './pages/More'
 import { Table } from './pages/Table'
+import { VisitorTour } from './tour/VisitorTour'
 import { useServerNow } from './util'
 
 const Admin = lazy(() => import('./admin/Admin'))
@@ -63,6 +64,7 @@ function Public() {
         <Link to="/" className="flex items-center gap-2.5 font-display text-2xl font-bold"><img src="/crest.webp" alt="" className="h-12 w-auto" />KPFC live</Link>
       </header>
       <main className="mx-auto max-w-2xl px-4 pb-32"><Outlet /></main>
+      <VisitorTour />
       <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-rail bg-stand pb-[env(safe-area-inset-bottom)]" aria-label="Main">
         <div className="mx-auto flex max-w-2xl">
           {tabs.map(([to, label]) => (

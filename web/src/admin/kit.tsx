@@ -3,7 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { ApiError, call, useRefresh } from '../api'
 
 export type Act = <T = unknown>(method: string, path: string, body?: unknown) => Promise<T | undefined>
-interface Kit { act: Act; busy: boolean }
+interface Kit { act: Act; busy: boolean; demo?: boolean }
 export const KitContext = createContext<Kit>(null!)
 export const useKit = () => useContext(KitContext)
 
@@ -91,12 +91,16 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
   const ref = useRef<HTMLDialogElement>(null)
   const panel = useRef<HTMLDivElement>(null)
   const [present, remove] = usePresence()
+  const { demo } = useKit() // the tour's own overlay must stay usable above the panel
 
   useEffect(() => {
     const d = ref.current!
-    if (!d.open) d.showModal()
+    if (!d.open) {
+      if (demo) d.show()
+      else d.showModal()
+    }
     return () => d.close()
-  }, [])
+  }, [demo])
 
   // `remove` is a new function on every render, and the match clock re-renders the page
   // several times a second. Depending on it would restart this timer forever.
@@ -124,7 +128,7 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
 
   return (
     <dialog ref={ref} aria-label={title} data-closing={present ? undefined : ''} onCancel={(e) => { e.preventDefault(); onClose() }} onClick={(e) => e.target === ref.current && onClose()}
-      className="sheet mt-auto mb-0 w-full max-w-none bg-transparent p-0 text-chalk sm:mx-auto sm:max-w-lg">
+      className={`${demo ? 'fixed inset-x-0 top-auto bottom-0 z-30 ' : ''}sheet mt-auto mb-0 w-full max-w-none bg-transparent p-0 text-chalk sm:mx-auto sm:max-w-lg`}>
       <div ref={panel} className="sheet-panel max-h-[88dvh] overflow-y-auto overscroll-contain rounded-t-2xl bg-stand p-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
         <div className="mb-3 flex items-center justify-between gap-3"><h2 className="text-2xl">{title}</h2><button onClick={onClose} className="key min-h-11 px-3.5 font-semibold">Close</button></div>
         {children}
@@ -139,7 +143,7 @@ export function Confirm({ title, text, yes, danger, onYes, onClose }: { title: s
       <p className="mb-5 text-dim">{text}</p>
       <div className="flex gap-3">
         <button onClick={onClose} className={`${btn} flex-1`}>Cancel</button>
-        <button autoFocus onClick={() => { onClose(); onYes() }} className={`key min-h-14 flex-1 font-display text-xl font-semibold ${danger ? 'key-stop' : 'key-go'}`}>{yes}</button>
+        <button data-tour="yes" autoFocus onClick={() => { onClose(); onYes() }} className={`key min-h-14 flex-1 font-display text-xl font-semibold ${danger ? 'key-stop' : 'key-go'}`}>{yes}</button>
       </div>
     </Sheet>
   )

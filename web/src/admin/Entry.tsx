@@ -37,10 +37,10 @@ function PlayerPicker({ m, team, onPick }: { m: Match; team: Team; onPick: (id: 
   const fill = (id: number) => (picked === id ? 'key-go' : '')
   return (
     <div className="grid grid-cols-2 gap-x-3 gap-y-3.5">
-      {team.players.map((p) => {
+      {team.players.map((p, i) => {
         const note = m.sentOff.includes(p.id) ? 'sent off' : m.suspended.includes(p.id) ? 'suspended' : ''
         return (
-          <button key={p.id} disabled={busy} onClick={() => void choose(p.id)} className={`${tile} ${fill(p.id)}`}>
+          <button key={p.id} data-tour={i === 2 ? 'player' : undefined} disabled={busy} onClick={() => void choose(p.id)} className={`${tile} ${fill(p.id)}`}>
             {p.name} {booked(p.id) && <Card color="yellow" />}
             {(p.isCaptain || note) && <span className={`block text-sm font-normal ${note ? 'text-card-red' : 'text-dim'}`}>{note || 'captain'}</span>}
           </button>
@@ -68,7 +68,7 @@ function Chips<T extends string | number>({ label, options, value, onChange }: {
 /** Tap a player and it is saved. Optional details stay up briefly, then close. */
 export function EntrySheet({ m, team, kind, tappedAt, onClose }: { m: Match; team: Team; kind: 'goal' | 'card'; tappedAt: number; onClose: () => void }) {
   const { s, player } = useData()
-  const { act } = useKit()
+  const { act, demo } = useKit()
   const [own, setOwn] = useState(false)
   const [color, setColor] = useState<'yellow' | 'red'>()
   const [saved, setSaved] = useState<{ id: string; playerId: number }>()
@@ -90,10 +90,10 @@ export function EntrySheet({ m, team, kind, tappedAt, onClose }: { m: Match; tea
   const closeRef = useRef(close)
   closeRef.current = close
   useEffect(() => {
-    if (!saved) return
+    if (!saved || demo) return
     const t = setTimeout(() => closeRef.current(), LINGER)
     return () => clearTimeout(t)
-  }, [saved, touched])
+  }, [saved, touched, demo])
 
   const pick = async (playerId: number) => {
     const ok = await act('POST', `/admin/matches/${m.id}/events`, {
@@ -117,15 +117,15 @@ export function EntrySheet({ m, team, kind, tappedAt, onClose }: { m: Match; tea
       <Sheet title={`${label}: ${player(saved.playerId)?.name ?? 'Unknown player'}`} onClose={close}>
         {off && saved.playerId > 0 && <p className="font-semibold text-card-red">{second ? 'Second yellow. ' : ''}Sent off, and suspended for the team's next match.</p>}
         {kind === 'goal' && !own && (
-          <>
+          <div data-tour="details">
             <Chips label="How was it scored? Optional" options={(['open_play', 'corner', 'penalty'] as GoalType[]).map((t) => [t, goalTypes[t]])} value={type} onChange={(v) => { setType(v); detail({ goalType: v ?? '' }) }} />
             <Chips label="Assist. Optional" options={latest.players.filter((p) => p.id !== saved.playerId).map((p) => [p.id, p.name])} value={assist} onChange={(v) => { setAssist(v); detail({ assistId: v ?? 0 }) }} />
-          </>
+          </div>
         )}
         {kind === 'card' && <Chips label="Reason. Optional" options={Object.entries(cardReasons) as [CardReason, string][]} value={reason} onChange={(v) => { setReason(v); detail({ cardReason: v ?? '' }) }} />}
         <button data-tour="done" onClick={close} className={`${primary} relative mt-6 overflow-hidden`}>
           Done
-          <span key={touched} className="drain absolute inset-x-0 bottom-0 h-1.5 bg-on-pitch/50" style={{ animationDuration: `${LINGER}ms` }} />
+          {!demo && <span key={touched} className="drain absolute inset-x-0 bottom-0 h-1.5 bg-on-pitch/50" style={{ animationDuration: `${LINGER}ms` }} />}
         </button>
       </Sheet>
     )

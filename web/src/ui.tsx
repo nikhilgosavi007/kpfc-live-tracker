@@ -110,7 +110,7 @@ export function Pitch({ m, flash = true }: { m: Match; flash?: boolean }) {
   )
 
   return (
-    <div className="turf relative overflow-hidden rounded-lg px-3 pt-4 pb-5">
+    <div data-tour="pitch" className="turf relative overflow-hidden rounded-lg px-3 pt-4 pb-5">
       <svg className="absolute inset-0 h-full w-full" viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#fff" strokeOpacity=".32" strokeWidth="2" aria-hidden>
         <path d="M200 0v220M-20 55H34v110h-54M420 55h-54v110h54" /><circle cx="200" cy="110" r="66" />
       </svg>

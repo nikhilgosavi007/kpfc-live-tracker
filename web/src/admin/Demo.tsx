@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router'
+import { useCallback, useMemo, useRef, useState } from 'react'
+import { Link, useNavigate } from 'react-router'
 import { SnapshotContext, useData } from '../api'
 import type { Match, MatchEvent, Snapshot } from '../types'
-import { rows, smallBtn } from '../ui'
+import { Tour, type TourStep } from '../tour/Tour'
+import { smallBtn } from '../ui'
 import { elapsedMs } from '../util'
 import { MatchConsole } from './Console'
-import { btn, KitContext, primary, type Act } from './kit'
+import { KitContext, type Act } from './kit'
 
 /** A pretend match between the first two teams. It exists only in this component. */
 function pretend(s: Snapshot): Snapshot {
@@ -70,47 +71,37 @@ function apply(s: Snapshot, method: string, path: string, body: Record<string, u
   return next
 }
 
-interface View { m: Match; sheet: boolean; opened: boolean; timeUp: boolean }
-interface Step { target: string; text: (v: View) => string; done: (v: View) => boolean }
+// `panel` marks steps inside a slide-up panel. Back skips over them to the step that opened it.
+type DemoStep = TourStep & { panel?: boolean; clockTo?: number }
 
-function makeSteps(home: string, away: string): Step[] {
-  const has = (m: Match, kind: string) => m.events.some((e) => e.kind === kind)
+function makeSteps(home: string, away: string): DemoStep[] {
   return [
-    { target: 'kickoff', text: () => 'The referee blows the whistle. Tap Kick off to start the clock.', done: ({ m }) => m.status !== 'scheduled' },
-    { target: 'goal-home', text: ({ sheet }) => (sheet ? 'Now tap the player who scored. That saves the goal.' : `${home} score! Tap their Goal button.`), done: ({ m }) => has(m, 'goal') },
-    { target: 'done', text: () => 'Saved. You can add how it was scored and the assist, or skip it. This closes by itself after 4 seconds.', done: ({ sheet }) => !sheet },
-    {
-      target: 'card-away', done: ({ m, sheet }) => has(m, 'card') && !sheet,
-      text: ({ m, sheet }) => (has(m, 'card') ? 'Saved. The reason is optional. Two yellows count as a red automatically.' : sheet ? 'Pick the colour, then the player.' : `A ${away} player gets a card. Tap Card on their side.`),
-    },
-    { target: 'edit', text: ({ sheet }) => (sheet ? 'Change what you like and save, or delete the entry. Or just close this.' : 'Made a mistake? Tap Edit next to any goal or card.'), done: ({ opened, sheet }) => opened && !sheet },
-    { target: 'stop', text: ({ sheet }) => (sheet ? 'It asks first, so a slip of the thumb can\'t stop the match.' : 'A player is hurt and play stops. Tap Stop.'), done: ({ m }) => m.clock.phase === 'paused' },
-    { target: 'resume', text: () => 'Play starts again. Tap Resume.', done: ({ m }) => m.clock.phase === 'running' },
-    { target: 'clock', text: ({ timeUp }) => (timeUp ? 'Time is up. The orange number is extra time, saved for you.' : 'We moved the clock forward. Watch what happens at 10:00.'), done: () => false },
-    { target: 'end', text: ({ sheet }) => (sheet ? 'Tap End match to finish.' : 'The referee blows the final whistle. Tap End match.'), done: ({ m }) => m.status === 'ended' },
-    { target: 'confirm', text: () => 'Check the score, then tap Confirm result. Only then does the table change for everyone.', done: ({ m }) => m.status === 'confirmed' },
+    { art: 'whistle', title: 'Run a match from your phone', body: 'We\'ll play a pretend match together. Nothing here is saved. Tap Next and watch, or tap the highlighted button yourself.', next: 'Start' },
+    { target: 'kickoff', press: 'kickoff', art: 'whistle', title: 'Kick off', body: 'Tap this on the referee\'s whistle. The clock starts for everyone watching.' },
+    { target: 'clock', art: 'clock', title: 'You keep the time', body: 'This is the official match clock. It keeps running even if your phone locks.' },
+    { target: 'goal-home', press: 'goal-home', art: 'ball', title: `${home} score!`, body: 'Each team has its own Goal button in its jersey colour. Tap it straight away: the minute is taken from this tap.' },
+    { target: 'player', press: 'player', panel: true, art: 'shirts', title: 'Who scored?', body: 'Tap the player and the goal is saved. Not sure who it was? Use Unknown player and fix it later.' },
+    { target: 'details', press: 'done', panel: true, art: 'check', title: 'Add details, or don\'t', body: 'How it was scored and the assist are optional. In a real match this closes by itself after 4 seconds.' },
+    { target: 'card-away', art: 'cards', title: 'Yellow and red cards', body: `Works the same way: tap Card on the ${away} side, choose the colour, then the player. Two yellows count as a red.` },
+    { target: 'edit', art: 'pencil', title: 'Made a mistake?', body: 'Tap Edit next to any goal or card to change the player, the minute, or delete it.' },
+    { target: 'clock-buttons', art: 'pause', title: 'Injury or a break in play', body: 'Stop pauses the clock, and Resume starts it again. Both Stop and Reset ask you first, so a slip does no harm.' },
+    { target: 'clock', clockTo: 597_000, art: 'extra', title: 'When time is up', body: 'Your phone beeps at 10:00. The clock then counts extra time in orange and saves it for you.' },
+    { target: 'end', press: 'end', art: 'whistle', title: 'Final whistle', body: 'Tap End match when the referee blows, not when the clock says so.' },
+    { target: 'yes', press: 'yes', panel: true, art: 'whistle', title: 'It asks once more', body: 'You can\'t restart the clock after this, so there is a second tap.' },
+    { target: 'confirm', press: 'confirm', art: 'check', title: 'Check and confirm', body: 'Look over the score, then confirm. The table updates and the next match opens.' },
+    { art: 'crest', title: 'You\'re ready', body: 'Semi-finals and the final add half-time and, if level, a penalty shootout. The app leads you through both. Keep your sound on.', next: 'Go to matches' },
   ]
 }
-const CLOCK = 7, END = 8 // steps that need special handling
 
 export function Demo() {
   const { s: real } = useData()
-  const [run, setRun] = useState(0)
-  return <DemoRun key={run} start={real} again={() => setRun(run + 1)} />
-}
-
-function DemoRun({ start, again }: { start: Snapshot; again: () => void }) {
-  const [s, setS] = useState(() => pretend(start))
+  const go = useNavigate()
+  const [s, setS] = useState(() => pretend(real))
   const latest = useRef(s)
-  const box = useRef<HTMLDivElement>(null)
-  const guide = useRef<HTMLDivElement>(null)
-  const [sheet, setSheet] = useState(false)
-  const [step, setStep] = useState(0)
-  const [opened, setOpened] = useState(false)
-  const steps = useMemo(() => makeSteps(start.teams[0].name, start.teams[1].name), [start])
-  const m = s.matches[0]
-  const [timeUp, setTimeUp] = useState(false)
-  const view = { m, sheet, opened, timeUp }
+  const [index, setIndex] = useState(0)
+  const [round, setRound] = useState(0) // remounts the console when going back
+  const [steps] = useState(() => makeSteps(real.teams[0].name, real.teams[1].name))
+  const history = useRef<Snapshot[]>([s])
 
   const update = useCallback((next: Snapshot) => { latest.current = next; setS(next) }, [])
   const act = useCallback(async (method: string, path: string, body?: unknown) => {
@@ -118,121 +109,42 @@ function DemoRun({ start, again }: { start: Snapshot; again: () => void }) {
     update(next)
     return path.endsWith('/players') ? { id: next.teams.find((t) => t.id === Number(path.split('/')[3]))!.players.at(-1)!.id } : {}
   }, [update]) as Act
-  const kit = useMemo(() => ({ act, busy: false }), [act])
+  const kit = useMemo(() => ({ act, busy: false, demo: true }), [act])
 
-  // Notice panels opening and closing, and keep the guide above them.
-  useEffect(() => {
-    const look = () => {
-      const open = !!box.current?.querySelector('dialog[open]:not([data-closing])')
-      setSheet(open)
-      if (open) setOpened(true)
-    }
-    const w = new MutationObserver(look)
-    w.observe(box.current!, { subtree: true, childList: true, attributes: true, attributeFilter: ['open', 'data-closing'] })
-    return () => w.disconnect()
-  }, [])
-  useLayoutEffect(() => {
-    const g = guide.current
-    if (!g?.showPopover) return
-    if (g.matches(':popover-open')) g.hidePopover()
-    g.showPopover()
-  }, [sheet, m.status])
-
-  // Leave room for the guide, whatever its height.
-  useLayoutEffect(() => {
-    const g = guide.current
-    if (!g) return
-    const fit = () => box.current?.style.setProperty('--guide', `${g.offsetHeight + 16}px`)
-    fit()
-    const w = new ResizeObserver(fit)
-    w.observe(g)
-    return () => w.disconnect()
-  }, [])
-
-  const finished = step >= steps.length
-  const passed = !finished && steps[step].done(view)
-  // Ending early is fine: skip straight to confirming.
-  const jump = step < END && (m.status === 'ended' || m.status === 'confirmed')
-  useEffect(() => {
-    if (!passed && !jump) return
-    const next = jump ? END + 1 : step + 1
-    setStep(next)
-    setOpened(false)
-    if (next === CLOCK) {
+  const enter = (i: number) => {
+    history.current[i] = latest.current
+    const to = steps[i].clockTo
+    if (to) {
       const c = structuredClone(latest.current)
-      c.matches[0].clock.accumulatedMs = 596_000
-      c.matches[0].clock.runningSince = new Date().toISOString()
+      c.matches[0].clock.accumulatedMs = to
+      c.matches[0].clock.runningSince = new Date(Date.now() + 1200).toISOString()
       update(c)
     }
-  }, [passed, jump, step, update])
-
-  // The clock step runs by itself: 4 seconds to 10:00, then time to read what happened.
-  useEffect(() => {
-    if (step !== CLOCK) return
-    const a = setTimeout(() => setTimeUp(true), 4_200)
-    const b = setTimeout(() => setStep((n) => (n === CLOCK ? END : n)), 10_000)
-    return () => { clearTimeout(a); clearTimeout(b) }
-  }, [step])
-
-  const target = finished ? '' : steps[step].target
-  useEffect(() => {
-    if (!target || sheet) return
-    const t = setTimeout(() => box.current?.querySelector(`[data-tour="${target}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 250)
-    return () => clearTimeout(t)
-  }, [target, sheet])
-
-  if (finished) {
-    return (
-      <main className="mx-auto max-w-lg px-4 pt-10 pb-24">
-        <h1 className="text-4xl font-bold">You're ready</h1>
-        <p className="mt-2 text-lg text-dim">That was a whole match. Nothing from the demo was saved.</p>
-        <h2 className="mt-7 text-2xl">Good to know</h2>
-        <ul className="mt-2 list-disc space-y-2 pl-5">
-          <li>After you confirm a result, the next match opens by itself.</li>
-          <li>Semi-finals and the final have two halves, with a countdown for the break.</li>
-          <li>If a knockout match ends level, it asks for the penalty shootout score.</li>
-          <li>To fix a confirmed result, open the match and tap "Reopen to correct it".</li>
-          <li>Keep your phone's sound on to hear when time is up.</li>
-          <li>A red "Not saved" message means the entry didn't go through. Enter it again.</li>
-        </ul>
-        <div className="mt-8 space-y-4">
-          <Link to="/admin" className={`${primary} grid place-items-center`}>Go to the matches</Link>
-          <button onClick={again} className={`${btn} w-full`}>Do the demo again</button>
-        </div>
-      </main>
-    )
+    setIndex(i)
+  }
+  const back = (from: number) => {
+    let i = from - 1
+    while (i > 0 && steps[i].panel) i--
+    update(history.current[i] ?? latest.current)
+    setRound((n) => n + 1)
+    enter(i)
   }
 
   return (
-    <>
-      <style>{`[data-tour="${target}"]{outline:4px solid var(--amber);outline-offset:4px;animation:tour 1.2s ease-in-out infinite}`}</style>
-      <div ref={guide} popover="manual" className="fixed inset-x-0 top-0 bottom-auto z-40 m-0 w-full max-w-none border-0 bg-transparent p-2 text-[#0b1636]">
-        <div className="mx-auto max-w-lg rounded-xl bg-[#ffd23b] p-3">
-          <div className="flex items-center justify-between gap-3">
-            <span className="text-sm font-semibold">Demo, step {step + 1} of {steps.length}. Nothing is saved.</span>
-            {!sheet && <Link to="/admin" className="-my-1 min-h-11 content-center px-2 font-semibold underline underline-offset-4">Leave</Link>}
-          </div>
-          <p aria-live="polite" className="mt-1 text-lg leading-snug font-semibold">{steps[step].text(view)}</p>
-        </div>
-      </div>
-      <div ref={box} className="demo mx-auto max-w-lg px-4 pb-24">
-        <SnapshotContext value={s}>
-          <KitContext value={kit}>
-            <MatchConsole m={m} onConfirmed={() => {}} />
-          </KitContext>
-        </SnapshotContext>
-      </div>
-    </>
+    <div className="mx-auto max-w-lg px-4 pt-4 pb-24">
+      <SnapshotContext value={s}>
+        <KitContext value={kit}><MatchConsole key={round} m={s.matches[0]} onConfirmed={() => {}} /></KitContext>
+      </SnapshotContext>
+      <Tour steps={steps} index={index} onIndex={enter} onBack={back} onClose={() => go('/admin')} />
+    </div>
   )
 }
 
 export function DemoButton() {
   return (
-    <div className={`mt-4 ${rows}`}>
-      <Link to="/admin/demo" className={`${smallBtn} min-h-16 w-full justify-between text-left`}>
-        <span><span className="block text-lg">Learn how it works</span><span className="block text-sm font-normal text-dim">A short guided demo. Nothing is saved.</span></span>
-        <span className="font-display text-xl">Start</span>
-      </Link>
-    </div>
+    <Link to="/admin/demo" className={`${smallBtn} mt-4 min-h-16 w-full justify-between text-left`}>
+      <span><span className="block text-lg">Learn how it works</span><span className="block text-sm font-normal text-dim">A guided tour with a pretend match</span></span>
+      <span className="font-display text-xl">Start</span>
+    </Link>
   )
 }

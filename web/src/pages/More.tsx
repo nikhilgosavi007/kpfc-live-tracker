@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { useData } from '../api'
+import { startVisitorTour } from '../tour/VisitorTour'
 import type { PlayerStat } from '../types'
 import { Card, Chevron, MatchRow, rows, Section, Shirt, smallBtn, tapRow, TeamName } from '../ui'
 
@@ -21,7 +22,8 @@ export function More() {
         {[['/stats', 'Stats', 'Top scorers, assists, cards and awards'], ['/rules', 'Rules', 'How the tournament works']].map(([to, a, b]) => (
           <Link key={to} to={to} className={row}><span><span className="block font-display text-2xl font-semibold">{a}</span><span className="text-dim">{b}</span></span><Chevron /></Link>
         ))}
-        <button onClick={toggle} role="switch" aria-checked={light} className={row}>
+        <button onClick={startVisitorTour} className={row}><span><span className="block font-display text-2xl font-semibold">Take the tour</span><span className="text-dim">A quick look around this site</span></span><Chevron /></button>
+        <button data-tour="light" onClick={toggle} role="switch" aria-checked={light} className={row}>
           <span><span className="block font-display text-2xl font-semibold">Light mode</span><span className="text-dim">Easier to read in bright sun</span></span>
           <span className={`flex h-8 w-14 shrink-0 rounded-full p-1 ${light ? 'justify-end bg-pitch' : 'bg-rail'}`}><span className="size-6 rounded-full bg-white" /></span>
         </button>
@@ -95,7 +97,7 @@ export function Teams() {
       <h1 className="text-4xl font-bold">Teams</h1>
       <div className={`mt-4 ${rows}`}>
         {s.teams.map((t) => (
-          <Link key={t.id} to={`/team/${t.code}`} className={`${tapRow} flex items-center gap-4 py-4`}>
+          <Link key={t.id} data-tour="team" to={`/team/${t.code}`} className={`${tapRow} flex items-center gap-4 py-4`}>
             <Shirt team={t} size={48} /><span className="flex-1"><span className="block font-display text-2xl font-semibold"><TeamName team={t} /></span><span className="text-dim">{t.jersey} jersey, {t.players.length} players</span></span><Chevron />
           </Link>
         ))}
