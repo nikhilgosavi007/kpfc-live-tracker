@@ -35,7 +35,7 @@ export function More() {
         </button>
       </div>
       <Link to="/admin" reloadDocument className={`${smallBtn} mt-10`}>Organiser login<Chevron /></Link>
-      <p className="mt-6 text-sm text-dim">If you allow it, this site uses Microsoft Clarity, with cookies, to see how many people visit and how they use the pages. <a className="underline underline-offset-4" href="https://privacy.microsoft.com/privacystatement" target="_blank" rel="noreferrer">Microsoft privacy statement</a></p>
+      <p className="mt-6 text-sm text-dim">Note: If you allow it, this site uses Microsoft Clarity, with cookies, to see how many people visit and how they use the pages. <a className="underline underline-offset-4" href="https://privacy.microsoft.com/privacystatement" target="_blank" rel="noreferrer">Microsoft privacy statement</a></p>
     </>
   )
 }
