@@ -7,3 +7,4 @@ backups
 
 # Source PDFs hold phone numbers and personal metadata. Never commit.
 *.pdf
+.env.new

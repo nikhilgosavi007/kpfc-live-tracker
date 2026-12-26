@@ -1,34 +1,30 @@
 # Running KPFC live on the Linux machine
 
-Needs Docker with Compose v2.
+Needs Docker with Compose v2, plus `make` and `git`.
 
-## 1. Copy the project over (from the Mac)
+## 1. Get it and start it
 
-    rsync -av --exclude node_modules --exclude dist --exclude .env --exclude backups \
-      ~/Desktop/Learn/kpfc-live-tracker/ USER@LINUX-BOX:kpfc-live-tracker/
+    git clone https://github.com/nikhilgosavi007/kpfc-live-tracker.git
+    cd kpfc-live-tracker
+    make setup
 
-## 2. Start it (on the Linux machine)
+The first run asks for the organiser's username and password. It then picks a
+free port, starting at 8765, and remembers it in `deploy/.env`.
 
-    cd kpfc-live-tracker/deploy
-    ./setup.sh
-    sudo systemctl enable docker      # start again after a reboot
+So that it survives a reboot and never sleeps:
 
-It asks for the organiser's username and password. Run it again after code
-changes; data and login are kept.
+    sudo systemctl enable docker
+    sudo systemctl mask sleep.target suspend.target hibernate.target
 
-## 3. Put it on the internet
+## 2. Put it on the internet
 
     curl -fsSL https://tailscale.com/install.sh | sh
     sudo tailscale up --hostname kpfc      # opens a login link
-    sudo tailscale funnel --bg 8080        # may show a link to allow Funnel; open it, then rerun
-    tailscale funnel status                # shows the public address
+    make funnel                            # prints the public address
 
-The first visit can take a minute while the certificate is issued. Open the
-address on a phone with Wi-Fi off. Funnel comes back by itself after a reboot.
-
-Also turn off sleep on the machine:
-
-    sudo systemctl mask sleep.target suspend.target hibernate.target
+If `make funnel` shows a link to allow Funnel, open it, then run it again. The
+first visit can take a minute while the certificate is issued. Open the address
+on a phone with Wi-Fi off. Funnel comes back by itself after a reboot.
 
 ## Addresses
 
@@ -38,32 +34,31 @@ Also turn off sleep on the machine:
 | Organiser | `/admin` |
 | Practice copy (organisers only) | `/rehearsal/admin` |
 
-## Everyday commands (in `deploy/`)
+## Commands
 
-    docker compose ps
-    docker compose logs -f app
-    docker compose run --rm app reset-rehearsal     # clear the practice copy
+Run `make` to list them all. The ones you'll need most:
 
-To change the login, make a new hash, put it in `.env` as `ADMIN_PASSWORD_HASH`
-(keep the single quotes), then run `docker compose up -d`. This logs everyone out.
+| Command | What it does |
+|---|---|
+| `make update` | latest code from GitHub, rebuilt; data and login are kept |
+| `make status` / `make logs` | is it healthy, and what is it doing |
+| `make port N=9000` | move to another port, then `make funnel` again |
+| `make password` | change the organiser login |
+| `make backup` | back up right now |
+| `make restore FILE=...` | go back to a backup |
+| `make practice-reset` | clear the practice copy |
 
-    docker compose run --rm -T app hash-password <<< 'new password'
+## Networks and ports
+
+- `kpfc-web`: the app only.
+- `kpfc-data`: the app, database and backup. Internal, so it has no route to the
+  internet, and the database publishes no port.
+
+Nothing uses Docker's shared default bridge. The only published port is the
+app's, on `127.0.0.1`, so other devices reach it through Tailscale only.
 
 ## Backups
 
 Every hour into `deploy/backups/`. Nothing is removed automatically; the files
-are tiny. For a USB stick, set `BACKUP_DIR=/path/to/stick` in `.env` and run
-`docker compose up -d`.
-
-Restore (replaces the current data):
-
-    docker compose stop app
-    docker compose exec -T postgres pg_restore -U kpfc -d kpfc --clean --if-exists < backups/FILE.dump
-    docker compose start app
-
-## Automated rehearsal
-
-Plays all 15 matches through the API on the practice copy. Needs Node 22.
-
-    docker compose run --rm app reset-rehearsal
-    BASE=http://localhost:8080 ADMIN_USERNAME=... ADMIN_PASSWORD=... node rehearsal.mjs
+are tiny. For a USB stick, set `BACKUP_DIR=/path/to/stick` in `deploy/.env` and
+run `make start`.

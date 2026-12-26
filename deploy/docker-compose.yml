@@ -1,3 +1,4 @@
+# Start this with `make setup` from the project root.
 name: kpfc
 
 services:
@@ -7,14 +8,18 @@ services:
     environment:
       POSTGRES_USER: kpfc
       POSTGRES_DB: kpfc
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run setup.sh first}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run make setup first}
     volumes:
       - pgdata:/var/lib/postgresql/data
+    networks: [data]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U kpfc -d kpfc"]
       interval: 5s
       timeout: 3s
       retries: 10
+    logging: &logging
+      driver: json-file
+      options: { max-size: 10m, max-file: "3" }
 
   app:
     image: kpfc-app
@@ -28,13 +33,20 @@ services:
     env_file: .env
     environment:
       DATABASE_URL: postgres://kpfc:${POSTGRES_PASSWORD}@postgres:5432/kpfc
+    networks: [web, data]
     ports:
-      - "127.0.0.1:${PORT:-8080}:8080" # only this machine; Tailscale Funnel publishes it
+      # Reachable from this machine only; Tailscale Funnel publishes it.
+      - "127.0.0.1:${PORT:?run make setup first}:8080"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
       interval: 15s
       timeout: 3s
       retries: 3
+      start_period: 20s
+    logging: *logging
 
   backup:
     image: postgres:17-alpine
@@ -50,7 +62,18 @@ services:
     volumes:
       - ${BACKUP_DIR:-./backups}:/backups
       - ./backup.sh:/backup.sh:ro
+    networks: [data]
     command: ["/bin/sh", "/backup.sh"]
+    logging: *logging
+
+networks:
+  # Only the app is on this one. It carries the published port.
+  web:
+    name: kpfc-web
+  # Database traffic. Internal: no way in from the host's ports, no way out to the internet.
+  data:
+    name: kpfc-data
+    internal: true
 
 volumes:
   pgdata:

@@ -180,6 +180,7 @@ kpfc-live-tracker/
 ```
 
 Compose services: `postgres`, `app`, `backup`. All `restart: unless-stopped`. Tailscale runs on the host.
+Networks: `kpfc-web` (app) and `kpfc-data` (internal: app, postgres, backup). Commands live in the root `Makefile`.
 
 ## 8. Build priority
 
