@@ -1,0 +1,9 @@
+node_modules
+dist
+.env
+backups
+.DS_Store
+*.tmp.mjs
+
+# Source PDFs hold phone numbers and personal metadata. Never commit.
+*.pdf

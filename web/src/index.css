@@ -1,0 +1,81 @@
+@import 'tailwindcss';
+
+:root {
+  --night: #0b1636;
+  --stand: #14224d;
+  --rail: #2a3b73;
+  --chalk: #f3f6ff;
+  --dim: #a9b6de;
+  --pitch: #35d482;
+  --on-pitch: #04240f;
+  --amber: #ffb938;
+  --card-red: #ff5a5f;
+  color-scheme: dark;
+}
+:root[data-theme='light'] {
+  --night: #eef2fb;
+  --stand: #ffffff;
+  --rail: #c3cde6;
+  --chalk: #0b1636;
+  --dim: #4a5a86;
+  --pitch: #0b7a3f;
+  --on-pitch: #ffffff;
+  --amber: #945a00;
+  --card-red: #c4202a;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-night: var(--night);
+  --color-stand: var(--stand);
+  --color-rail: var(--rail);
+  --color-chalk: var(--chalk);
+  --color-dim: var(--dim);
+  --color-pitch: var(--pitch);
+  --color-on-pitch: var(--on-pitch);
+  --color-amber: var(--amber);
+  --color-card-red: var(--card-red);
+  --font-sans: 'Barlow', system-ui, sans-serif;
+  --font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+}
+
+html { background: var(--night); }
+body { @apply font-sans text-chalk bg-night text-base antialiased; -webkit-tap-highlight-color: transparent; }
+h1, h2, h3 { @apply font-display font-semibold; text-wrap: balance; }
+button { touch-action: manipulation; cursor: pointer; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 3px solid var(--pitch); outline-offset: 2px; }
+
+/* Mown turf. Always green, in both themes. */
+.turf {
+  color: #fff;
+  background: repeating-linear-gradient(90deg, #14733f 0 10%, #17804a 10% 20%);
+}
+.pulse { animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: 0.35; } }
+.drain { animation: drain linear forwards; transform-origin: left; }
+@keyframes drain { to { transform: scaleX(0); } }
+
+/* Panels. Plain CSS transforms run off the main thread, so the ticking clock can't make them stutter. */
+.sheet { overflow: visible; }
+.sheet::backdrop { background: rgb(0 0 0 / 0.6); animation: fade 0.22s ease-out both; }
+.sheet-panel {
+  animation: sheet-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  /* Same-coloured skirt below the panel, seen while its height settles. */
+  box-shadow: 0 50vh 0 0 var(--stand);
+}
+.sheet[data-closing] { pointer-events: none; }
+.sheet[data-closing]::backdrop { animation: fade-out 0.2s ease-in both; }
+.sheet[data-closing] .sheet-panel { animation: sheet-out 0.2s cubic-bezier(0.4, 0, 1, 1) both; }
+.alert { animation: alert-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.alert::backdrop { background: rgb(0 0 0 / 0.6); animation: fade 0.2s ease-out both; }
+@keyframes sheet-in { from { transform: translateY(100%); } }
+@keyframes sheet-out { to { transform: translateY(100%); } }
+@keyframes alert-in { from { transform: translateY(-1.5rem); opacity: 0; } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet-panel, .sheet[data-closing] .sheet-panel, .alert { animation: none; }
+  .pulse { animation: none; }
+}

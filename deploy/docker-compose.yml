@@ -1,0 +1,56 @@
+name: kpfc
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: kpfc
+      POSTGRES_DB: kpfc
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run setup.sh first}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kpfc -d kpfc"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    image: kpfc-app
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://kpfc:${POSTGRES_PASSWORD}@postgres:5432/kpfc
+    ports:
+      - "127.0.0.1:${PORT:-8080}:8080" # only this machine; Tailscale Funnel publishes it
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+
+  backup:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGHOST: postgres
+      PGUSER: kpfc
+      PGDATABASE: kpfc
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ${BACKUP_DIR:-./backups}:/backups
+      - ./backup.sh:/backup.sh:ro
+    command: ["/bin/sh", "/backup.sh"]
+
+volumes:
+  pgdata:
