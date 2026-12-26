@@ -27,7 +27,7 @@ export function Live() {
         <>
           <div className="mb-2 flex items-baseline justify-between">
             <h1 className="text-2xl">{matchTitle(hero)}</h1>
-            {hero.status === 'live' ? <LiveBadge /> : <span className="text-sm text-dim">{hero.status === 'ended' ? 'Awaiting confirmation' : done.length ? 'Up next' : 'First match'}</span>}
+            {hero.status === 'live' ? <LiveBadge /> : <span className="text-sm text-dim">{hero.status === 'ended' ? 'Full time' : done.length ? 'Up next' : 'First match'}</span>}
           </div>
           <Pitch m={hero} />
           <div className="mt-3 space-y-3">

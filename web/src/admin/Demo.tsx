@@ -46,7 +46,7 @@ function apply(s: Snapshot, method: string, path: string, body: Record<string, u
       if (body.action === 'end_period') {
         c.phase = 'finished'
         c.extraMs = [Math.max(0, c.accumulatedMs - c.periodMs)]
-        m.status = 'ended'
+        m.status = 'confirmed'
       }
     }
   } else if (last === 'events') {
@@ -88,8 +88,7 @@ function makeSteps(home: string, away: string): DemoStep[] {
     { target: 'clock-buttons', art: 'pause', title: 'Try not to pause', body: 'For short stops, let the clock run and play the lost time as extra time at the end. Pause is only for a long break, such as a serious injury.' },
     { target: 'clock', clockTo: 597_000, art: 'extra', title: 'When time is up', body: 'Your phone beeps at 10:00. The clock then counts extra time in orange and saves it for you.' },
     { target: 'end', press: 'end', art: 'whistle', title: 'Final whistle', body: 'Tap End match when the referee blows, not when the clock says so.' },
-    { target: 'yes', press: 'yes', panel: true, art: 'whistle', title: 'It asks once more', body: 'You can\'t restart the clock after this, so there is a second tap.' },
-    { target: 'confirm', press: 'confirm', art: 'check', title: 'Check and confirm', body: 'In a real match this confirms itself after 3 seconds and opens the next one. Something wrong? Touch the screen to stop it, then fix it.' },
+    { target: 'yes', press: 'yes', panel: true, art: 'whistle', title: 'Check the score', body: 'This is the only question. Tap End match and the result is final, the table updates and the next match opens.' },
     { target: 'bar', art: 'table', title: 'Table and stats', body: 'Look at the table, knockout and stats whenever you like. The clock keeps running, and Match brings you back.' },
     { art: 'crest', title: 'You\'re ready', body: 'Semi-finals and the final add half-time and, if level, a penalty shootout. The app leads you through both. Keep your sound on. To try it alone, use Practice mode under Tools.', next: 'Go to matches' },
   ]

@@ -64,6 +64,8 @@ async function play(n, home, away, during) {
   if (during) await during(m, H, A)
   await call('POST', `/admin/matches/${m.id}/confirm`, {}, 409)
   await clock(m, 'end_period')
+  const over = (await snap()).matches[n - 1]
+  assert.equal(over.status, over.needsShootout ? 'ended' : 'confirmed', 'ending a match makes it final')
   return m
 }
 const confirm = (m) => call('POST', `/admin/matches/${m.id}/confirm`, {})
@@ -106,7 +108,6 @@ const sf1 = await play(13, 1, 1)
 await call('POST', `/admin/matches/${sf1.id}/confirm`, {}, 409) // needs a shootout
 await call('POST', `/admin/matches/${sf1.id}/shootout`, { home: 2, away: 2 }, 400)
 await call('POST', `/admin/matches/${sf1.id}/shootout`, { home: 2, away: 3 })
-await confirm(sf1)
 s = await snap()
 assert.equal(match(14).home.teamId, first)
 assert.equal(match(15).home.teamId, second)

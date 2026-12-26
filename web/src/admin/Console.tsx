@@ -9,9 +9,6 @@ import { EditSheet, EntrySheet } from './Entry'
 import { primeAudio, useTimeUp } from './timekeeper'
 import { btn, Confirm, field, primary, Sheet, useKit } from './kit'
 
-/** Seconds until a finished match confirms itself, unless the screen is touched. */
-const AUTO_CONFIRM = 3
-
 type Open =
   | { is: 'entry'; kind: 'goal' | 'card'; team: Team; at: number }
   | { is: 'edit'; event: MatchEvent }
@@ -40,36 +37,21 @@ export function MatchConsole({ m, onConfirmed }: { m: Match; onConfirmed?: () =>
   const text = clockText(m, now)
   const home = team(m.home.teamId), away = team(m.away.teamId)
   const next = upcoming(s).find((x) => x.id !== m.id)
+  // Offered on the match right after it, in case a mistake is noticed late.
+  const before = s.matches.find((x) => x.number === m.number - 1)
+  const justDone = before?.status === 'confirmed' && !demo ? before : undefined
   const other = s.matches.find((x) => x.status === 'live' && x.id !== m.id)
 
   const over = useTimeUp(m, now)
 
-  const confirmResult = async () => {
-    if (await act('POST', `/admin/matches/${m.id}/confirm`, {})) (onConfirmed ?? (() => go(next ? `/admin/match/${next.number}` : '/admin')))()
-  }
-
-  // Counts down only when this screen saw the match end (or its shootout saved), so a match
-  // reopened for a correction never confirms itself.
-  const [left, setLeft] = useState(0)
+  // The result is final once the match has ended: move on to the next one.
   const was = useRef(m.status)
+  const moveOn = useRef(() => {})
+  moveOn.current = onConfirmed ?? (() => go(next ? `/admin/match/${next.number}` : '/admin'))
   useEffect(() => {
-    if (was.current === 'live' && m.status === 'ended' && !m.needsShootout && !demo) setLeft(AUTO_CONFIRM)
-    if (m.status !== 'ended') setLeft(0)
+    if (was.current !== 'confirmed' && m.status === 'confirmed') moveOn.current()
     was.current = m.status
-  }, [m.status, m.needsShootout, demo])
-  const confirmRef = useRef(confirmResult)
-  confirmRef.current = confirmResult
-  useEffect(() => {
-    if (!left) return
-    const t = setTimeout(() => {
-      setLeft(left - 1)
-      if (left === 1) void confirmRef.current()
-    }, 1000)
-    // On the document, so a touch counts even while the last panel is still sliding away.
-    const stop = () => setLeft(0)
-    document.addEventListener('pointerdown', stop, true)
-    return () => { clearTimeout(t); document.removeEventListener('pointerdown', stop, true) }
-  }, [left])
+  }, [m.status])
 
   const clock = (action: string, at = Date.now()) => act('POST', `/admin/matches/${m.id}/clock`, { action, agoMs: Date.now() - at })
   // Starting the wrong real match, or testing on it, deserves a question. A normal start doesn't.
@@ -111,6 +93,7 @@ export function MatchConsole({ m, onConfirmed }: { m: Match; onConfirmed?: () =>
         <>
           <Pitch m={m} flash={false} />
           <div className="mt-4 space-y-4">
+            {justDone && <Link to={`/admin/match/${justDone.number}`} className="block text-center text-dim">Match {justDone.number} saved as {justDone.homeScore}:{justDone.awayScore}. <span className="font-semibold text-pitch underline underline-offset-4">Correct it</span></Link>}
             <Suspended m={m} />
             {!home || !away ? <p className="text-dim">The teams appear here once the earlier results are confirmed.</p>
               : other ? <p>Match {other.number} is still in progress. <Link to={`/admin/match/${other.number}`} className="font-semibold text-pitch underline">Go to it</Link></p>
@@ -151,15 +134,10 @@ export function MatchConsole({ m, onConfirmed }: { m: Match; onConfirmed?: () =>
       {m.status === 'ended' && (
         <>
           <Pitch m={m} flash={false} />
-          <p className="mt-4 text-dim">{left ? 'Something wrong? Touch anywhere to stop and fix it.' : 'Check the score and the scorers. The table and knockout update when you confirm.'}</p>
-          <div className="mt-3"><Timeline m={m} onEdit={(event) => setOpen({ is: 'edit', event })} /></div>
-          {m.needsShootout ? <Shootout m={m} onSaved={() => setLeft(AUTO_CONFIRM)} /> : (
-            <button disabled={busy} onClick={() => void confirmResult()} data-tour="confirm" className={`${primary} relative mt-5 overflow-hidden`}>
-              {left ? `Confirming ${m.homeScore}:${m.awayScore} in ${left}` : `Confirm result ${m.homeScore}:${m.awayScore}`}
-              {left > 0 && <span className="drain absolute inset-x-0 bottom-0 h-1.5 bg-on-pitch/50" style={{ animationDuration: `${AUTO_CONFIRM}s` }} />}
-            </button>
+          {m.stage !== 'league' && m.homeScore === m.awayScore ? <Shootout m={m} /> : (
+            <button disabled={busy} onClick={() => void act('POST', `/admin/matches/${m.id}/confirm`, {})} className={`${primary} mt-5`}>Save corrected result {m.homeScore}:{m.awayScore}</button>
           )}
-          <h2 className="mt-8 text-xl">Missed something?</h2>
+          <div className="mt-5"><Timeline m={m} onEdit={(event) => setOpen({ is: 'edit', event })} /></div>
           {entryButtons}
         </>
       )}
@@ -179,7 +157,7 @@ export function MatchConsole({ m, onConfirmed }: { m: Match; onConfirmed?: () =>
         {open?.is === 'kickoff' && <Confirm key="kickoff" danger title={`Kick off match ${m.number} now?`} text={open.why} yes="Kick off" onYes={() => void clock('start', open.at)} onClose={close} />}
         {open?.is === 'stop' && <Confirm key="stop" title="Pause the clock?" text="Best to let it run: time lost can be added as extra time at the end. Pause only for a long break, then tap Resume." yes="Pause clock" onYes={() => void clock('stop', open.at)} onClose={close} />}
         {open?.is === 'reset' && <Confirm key="reset" danger title="Reset the clock to zero?" text={`The time played in this ${c.periods > 1 ? 'half' : 'match'} is lost. Goals and cards stay.`} yes="Reset clock" onYes={() => void clock('reset', open.at)} onClose={close} />}
-        {open?.is === 'end' && <Confirm key="end" title={`${endLabel}?`} text={over ? 'The extra time played is saved.' : 'Time is not up yet. You can\'t restart the clock after this.'} danger={!over} yes={endLabel} onYes={() => void clock('end_period', open.at)} onClose={close} />}
+        {open?.is === 'end' && <Confirm key="end" title={`${endLabel}?`} text={(over ? '' : 'Time is not up yet. ') + (c.period < c.periods ? 'The break countdown starts.' : `Final score: ${home?.name} ${m.homeScore}:${m.awayScore} ${away?.name}. ${m.stage !== 'league' && m.homeScore === m.awayScore ? 'It is level, so the shootout comes next.' : 'The result is saved and the next match opens.'}`)} danger={!over} yes={endLabel} onYes={() => void clock('end_period', open.at)} onClose={close} />}
         {open?.is === 'reopen' && <Reopen key="reopen" m={m} onClose={close} />}
         {open?.is === 'time' && <ChangeTime key="time" m={m} onClose={close} />}
       </AnimatePresence>
@@ -187,10 +165,10 @@ export function MatchConsole({ m, onConfirmed }: { m: Match; onConfirmed?: () =>
   )
 }
 
-function Shootout({ m, onSaved }: { m: Match; onSaved: () => void }) {
+function Shootout({ m }: { m: Match }) {
   const { team } = useData()
   const { act, busy } = useKit()
-  const [v, setV] = useState({ home: 0, away: 0 })
+  const [v, setV] = useState(m.shootout ?? { home: 0, away: 0 })
   const step = (k: 'home' | 'away') => (
     <div className="flex-1 text-center">
       <div className="mb-2 font-semibold">{team(m[k].teamId)?.name}</div>
@@ -206,7 +184,7 @@ function Shootout({ m, onSaved }: { m: Match; onSaved: () => void }) {
       <h2 className="text-2xl">Penalty shootout</h2>
       <p className="mb-4 text-dim">The match is level. Enter the penalties each team scored.</p>
       <div className="flex gap-2">{step('home')}{step('away')}</div>
-      <button disabled={busy || v.home === v.away} onClick={async () => { if (await act('POST', `/admin/matches/${m.id}/shootout`, v)) onSaved() }} className={`${primary} mt-5`}>Save shootout</button>
+      <button disabled={busy || v.home === v.away} onClick={() => void act('POST', `/admin/matches/${m.id}/shootout`, v)} className={`${primary} mt-5`}>Save shootout and finish</button>
     </div>
   )
 }

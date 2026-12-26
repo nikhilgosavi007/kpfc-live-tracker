@@ -96,7 +96,7 @@ function Home() {
       {tied && <Tiebreak />}
       {pinned && (
         <Link to={`/admin/match/${pinned.number}`} className={`${primary} flex flex-col items-center justify-center py-4 leading-tight`}>
-          {pinned.status === 'live' ? 'Continue' : pinned.status === 'ended' ? 'Confirm' : 'Open'} {matchTitle(pinned).replace(/^./, (c) => c.toLowerCase())}
+          {pinned.status === 'live' ? 'Continue' : pinned.status === 'ended' ? 'Finish' : 'Open'} {matchTitle(pinned).replace(/^./, (c) => c.toLowerCase())}
         </Link>
       )}
       {!tourSeen() && <div className="mt-4"><DemoButton /></div>}

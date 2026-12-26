@@ -34,7 +34,7 @@ export function LiveStrip() {
   return (
     <Link to={`/admin/match/${m.number}`} className={`key sticky top-[calc(var(--bar,0px)+0.5rem)] z-10 mb-5 flex min-h-14 items-center gap-2.5 px-3.5 ${over || m.status === 'ended' ? 'key-alert' : ''}`}>
       <Shirt team={team(m.home.teamId)} /><span className="font-display text-2xl font-bold tabular-nums">{m.homeScore}:{m.awayScore}</span><Shirt team={team(m.away.teamId)} />
-      <span className="flex-1 text-center font-display text-xl font-semibold tabular-nums">{m.status === 'ended' ? 'Confirm result' : <>{text.main}{text.extra && ` ${text.extra}`}</>}</span>
+      <span className="flex-1 text-center font-display text-xl font-semibold tabular-nums">{m.status === 'ended' ? (m.needsShootout ? 'Enter shootout' : 'Save correction') : <>{text.main}{text.extra && ` ${text.extra}`}</>}</span>
       <span className="text-sm font-semibold">{over ? 'Time is up' : 'Back to match'}</span><Chevron />
     </Link>
   )

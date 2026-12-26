@@ -102,7 +102,12 @@ func (s *Server) clock(w http.ResponseWriter, r *http.Request) error {
 			}
 		}
 		if after.Phase == domain.PhaseFinished {
-			if err := m.q.SetMatchStatus(ctx, db.SetMatchStatusParams{ID: id, Status: string(domain.StatusEnded)}); err != nil {
+			// Ending the match makes the result final, unless a shootout must decide it first.
+			done := db.SetMatchStatusParams{ID: id, Status: string(domain.StatusConfirmed), ConfirmedAt: &at}
+			if domain.NeedsShootout(m.match, m.data.Events[id], nil) {
+				done = db.SetMatchStatusParams{ID: id, Status: string(domain.StatusEnded)}
+			}
+			if err := m.q.SetMatchStatus(ctx, done); err != nil {
 				return err
 			}
 		}
@@ -340,6 +345,10 @@ func (s *Server) shootout(w http.ResponseWriter, r *http.Request) error {
 			return fail(400, "A shootout needs a winner")
 		}
 		if err := m.q.UpsertShootout(ctx, db.UpsertShootoutParams{MatchID: id, HomeScore: int32(in.Home), AwayScore: int32(in.Away)}); err != nil {
+			return err
+		}
+		at := now()
+		if err := m.q.SetMatchStatus(ctx, db.SetMatchStatusParams{ID: id, Status: string(domain.StatusConfirmed), ConfirmedAt: &at}); err != nil {
 			return err
 		}
 		return m.audit(ctx, "shootout", "", in)
