@@ -41,14 +41,16 @@ export function setCookieChoice(next: 'yes' | 'no') {
 export const useCookieChoice = () => useSyncExternalStore((f) => { listeners.add(f); return () => { listeners.delete(f) } }, () => choice)
 
 /**
- * Starts Microsoft Clarity, if the visitor agreed. Called by the public pages only. Links between them and
- * /admin reload the page, so a running recorder never follows someone in there.
+ * Starts Microsoft Clarity, if this person agreed. Called by the public pages and, once logged in,
+ * the organiser's. Links between the two reload the page, so each visit gets the right "area" tag
+ * in Clarity and nothing runs while an organiser logs in. Practice mode is never recorded.
  */
 export function startAnalytics() {
   if (choice !== 'yes' || isRehearsal || w.clarity || !import.meta.env.PROD || ['localhost', '127.0.0.1'].includes(location.hostname)) return
   const clarity: Clarity = (...args) => { (clarity.q ??= []).push(args) }
   w.clarity = clarity
   clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: 'granted' })
+  clarity('set', 'area', /^\/admin(\/|$)/.test(location.pathname) ? 'organiser' : 'visitor')
   const script = document.createElement('script')
   script.async = true
   script.src = `https://www.clarity.ms/tag/${projectId}`

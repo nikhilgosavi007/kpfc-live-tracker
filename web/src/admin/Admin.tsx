@@ -1,7 +1,8 @@
 import { AnimatePresence } from 'motion/react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState, type ReactElement } from 'react'
+import { useEffect, useState, type ReactElement } from 'react'
 import { Link, Outlet, Route, Routes, useLocation, useMatch } from 'react-router'
+import { startAnalytics } from '../analytics'
 import { ApiError, call, currentMatch, slug, upcoming, useData } from '../api'
 import type { Player, Team } from '../types'
 import { Chevron, MatchRow, matchTitle, rows, Section, Shirt, smallBtn, tapRow } from '../ui'
@@ -50,6 +51,7 @@ export default function Admin({ shell }: { shell: ReactElement }) {
 function Frame() {
   const { pathname } = useLocation()
   const onMatch = useMatch('/admin/match/:number')
+  useEffect(startAnalytics, [])
   return (
     <div onPointerDown={primeAudio}>
       <header className="mx-auto flex max-w-lg items-center justify-between px-4 py-3">
@@ -67,7 +69,7 @@ function Login({ onDone }: { onDone: () => void }) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   return (
-    <main className="mx-auto max-w-sm px-4 pt-16">
+    <main data-clarity-mask="true" className="mx-auto max-w-sm px-4 pt-16">
       <img src="/crest.webp" alt="KPFC" className="mb-5 h-28 w-auto" />
       <h1 className="text-4xl font-bold">Organiser login</h1>
       <form className="mt-6 space-y-4" onSubmit={async (e) => {

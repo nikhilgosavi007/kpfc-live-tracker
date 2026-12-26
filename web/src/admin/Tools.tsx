@@ -3,6 +3,7 @@ import { AnimatePresence } from 'motion/react'
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { isRehearsal, slug, useData } from '../api'
+import { CountSwitch } from '../CookieBar'
 import { Chevron, rows, Section, tapRow } from '../ui'
 import { DemoButton } from './Demo'
 import { btn, Confirm, primary, Sheet, useKit } from './kit'
@@ -40,6 +41,7 @@ export function Tools() {
           <a href={`/api/admin/t/${slug}/export.json`} className={`${btn} grid place-items-center`}>JSON</a>
         </div>
       ))}
+      {!isRehearsal && group('Site statistics', <CountSwitch />)}
       <button className={`${btn} mt-10 w-full`} onClick={async () => { if (await act('POST', '/admin/logout', {})) qc.setQueryData(['me'], null) }}>Log out</button>
 
       <AnimatePresence>

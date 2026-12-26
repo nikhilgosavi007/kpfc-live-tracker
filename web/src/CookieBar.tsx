@@ -1,6 +1,6 @@
 import { setCookieChoice, useCookieChoice } from './analytics'
 import { isRehearsal } from './api'
-import { smallBtn } from './ui'
+import { smallBtn, tapRow } from './ui'
 
 /** Asks once whether this visitor may be counted. Both answers weigh the same. */
 export function CookieBar() {
@@ -18,5 +18,16 @@ export function CookieBar() {
         </div>
       </div>
     </section>
+  )
+}
+
+/** Changes the answer later. */
+export function CountSwitch() {
+  const on = useCookieChoice() === 'yes'
+  return (
+    <button onClick={() => setCookieChoice(on ? 'no' : 'yes')} role="switch" aria-checked={on} className={`${tapRow} flex min-h-16 w-full items-center justify-between gap-4 py-3 text-left`}>
+      <span><span className="block font-display text-2xl font-semibold">Count my visits</span><span className="text-dim">Shows us how the site is used, with cookies</span></span>
+      <span className={`flex h-8 w-14 shrink-0 rounded-full p-1 ${on ? 'justify-end bg-pitch' : 'bg-rail'}`}><span className="size-6 rounded-full bg-white" /></span>
+    </button>
   )
 }
